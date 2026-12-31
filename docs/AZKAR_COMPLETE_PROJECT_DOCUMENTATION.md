@@ -205,7 +205,7 @@ flutter run -d edge --dart-define-from-file=config/dev.json
 - `docs/DEPLOYMENT_CHECKLIST.md`
 
 الاستضافة النشطة هي Worker موجود اسمه `azkar-sadaqa` على:
-`https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev`. إعداد Wrangler يرفع
+`https://azkar-sadaqa.mtfooda.workers.dev`. إعداد Wrangler يرفع
 `build/web` فقط. GitHub Actions يثبت Flutter 3.47.7 وWrangler 4.156.0، يشغل
 التحليل والاختبارات، يبني Flutter Web release، ثم ينشر Worker بعد موافقة
 GitHub environment `production`. يجب فصل Workers Build القديم قبل تفعيل هذا

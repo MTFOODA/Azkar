@@ -49,11 +49,11 @@ Cloudflare أو Supabase. ما تبعتش أي token أو مفتاح أو بيا
    المستخدم للإنتاج.
 2. اضبط **Site URL** إلى:
 
-   `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev`
+   `https://azkar-sadaqa.mtfooda.workers.dev`
 
 3. أضف إلى **Redirect URLs**:
-   - `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/dashboard`
-   - `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/reset-password`
+   - `https://azkar-sadaqa.mtfooda.workers.dev/dashboard`
+   - `https://azkar-sadaqa.mtfooda.workers.dev/reset-password`
 4. احتفظ بكل روابط التطوير الموجودة؛ أضف الروابط دي من غير استبدال قائمة
    الروابط أو حذف مدخلات تانية.
 5. التطبيق يطلب `/dashboard` بعد التسجيل وتأكيد البريد، و
@@ -109,7 +109,7 @@ Cloudflare أو Supabase. ما تبعتش أي token أو مفتاح أو بيا
    أو slug في نموذج التسجيل.
 4. أضف محتوى اختبار غير حساس، وانشر الصفحة بعد التأكد من إعدادات الخصوصية.
 5. انسخ الرابط. لازم يبدأ بـ
-   `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/m/` ولا يحتوي
+   `https://azkar-sadaqa.mtfooda.workers.dev/m/` ولا يحتوي
    localhost أو `pages.dev`.
 6. افتحه من نافذة خاصة أو هاتف آخر غير مسجل. تحقق من ظهور المحتوى المنشور
    فقط ومن عمل refresh.

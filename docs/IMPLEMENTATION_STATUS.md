@@ -98,3 +98,8 @@ The user reported a Flutter assertion on the launcher tab. In widget_settings_pa
 - Tap a verse's Tafsir action or long-press a verse. Read Saadi or Ibn Kathir directly in the app. Internet is needed for uncached verses. The app keeps up to eight recently opened commentaries in memory.
 - The Android worship widget draws its default background from packaged vector resources. Custom backgrounds, text scaling and the 17/18 goal layouts remain supported. Changed snapshots are coalesced for rapid tasbeeh taps.
 - Public APKs require Android 7.0 or newer on arm64-v8a, armeabi-v7a or x86_64. Use the universal file if the architecture is unknown. The phone used for development has a different certificate from production. Never uninstall a development build just to replace the certificate without backing up its local data.
+
+## Production link correction in 1.1.1
+
+- The active Worker serves https://azkar-sadaqa.mtfooda.workers.dev. Use this origin for memorial sharing, recovery callbacks, Android app links and site metadata. The former hostname failed DNS resolution. No account-wide subdomain change was made.
+- Release code 6 supersedes code 5 so an existing public install can update in place. Confirm the Supabase redirect allowlist for the current origin before relying on email confirmation and recovery.

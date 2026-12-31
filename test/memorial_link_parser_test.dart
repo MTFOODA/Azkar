@@ -5,7 +5,7 @@ void main() {
   test('parses full links, paths and bare slugs', () {
     expect(
       parseMemorialSlug(
-        'https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/m/gamal-fooda',
+        'https://azkar-sadaqa.mtfooda.workers.dev/m/gamal-fooda',
       ),
       'gamal-fooda',
     );

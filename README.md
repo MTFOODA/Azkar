@@ -185,7 +185,7 @@ verifying that project's schema and RLS.
 ## Web deployment status
 
 The existing production Worker is `azkar-sadaqa` at
-[`azkar-sadaqa.mohamed-fooda-mtf.workers.dev`](https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev).
+[`azkar-sadaqa.mtfooda.workers.dev`](https://azkar-sadaqa.mtfooda.workers.dev).
 The 2026-10-31 failure described in older acceptance reports is historical.
 Subsequent successful production runs are recorded in
 [GitHub Actions](https://github.com/MTFOODA/Azkar/actions/workflows/deploy-worker.yml).
@@ -195,7 +195,7 @@ The production workflow is prepared at
 4.156.0, runs analysis and tests, compiles Flutter Web into `build/web`, checks
 the compiled output, and deploys the existing Worker with SPA fallback after
 approval through the protected GitHub `production` environment. Pull requests
-run analysis and tests; only `main` can deploy. The Android download targets the signed v1.0.3 release. Native widget changes
+run analysis and tests; only `main` can deploy. The Android download targets the signed v1.1.1 release. Native widget changes
 require a new APK release; web deployments alone do not update installed apps.
 
 Production Supabase settings are injected at build time from GitHub environment

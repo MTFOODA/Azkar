@@ -6,7 +6,7 @@
 Cloudflare Pages. الـWorker الموجود هو `azkar-sadaqa`، والرابط العام المطلوب:
 
 ```text
-https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev
+https://azkar-sadaqa.mtfooda.workers.dev
 ```
 
 النسخة الحالية على الرابط لسه مش سليمة: الصفحة الرئيسية بترجع HTML قالب
@@ -60,10 +60,10 @@ Cloudflare دليل إن الموقع اتنشر صح.
 
 **Supabase Dashboard → Authentication → URL Configuration**
 
-- **Site URL:** `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev`
+- **Site URL:** `https://azkar-sadaqa.mtfooda.workers.dev`
 - **Redirect URLs:** أضف:
-  - `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/dashboard`
-  - `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/reset-password`
+  - `https://azkar-sadaqa.mtfooda.workers.dev/dashboard`
+  - `https://azkar-sadaqa.mtfooda.workers.dev/reset-password`
 
 احتفظ بكل روابط التطوير الموجودة؛ ما تمسحش ولا تستبدل إعدادات تانية. المفتاح
 اللي هيدخل GitHub لازم يبقى publishable فقط، وممنوع تحط service-role أو كلمة

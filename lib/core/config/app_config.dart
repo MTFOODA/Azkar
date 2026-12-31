@@ -14,13 +14,13 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 /// flutter run -d chrome \
 ///   --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
 ///   --dart-define=SUPABASE_ANON_KEY=eyJhbGciOi... \
-///   --dart-define=PUBLIC_BASE_URL=https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev
+///   --dart-define=PUBLIC_BASE_URL=https://azkar-sadaqa.mtfooda.workers.dev
 /// ```
 class AppConfig {
   const AppConfig._();
 
   static const String defaultPublicBaseUrl =
-      'https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev';
+      'https://azkar-sadaqa.mtfooda.workers.dev';
 
   /// Supabase project URL, e.g. `https://abcdefgh.supabase.co`.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');

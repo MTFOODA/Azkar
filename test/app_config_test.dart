@@ -81,7 +81,7 @@ void main() {
 
     expect(
       AppConfig.defaultPublicBaseUrl,
-      'https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev',
+      'https://azkar-sadaqa.mtfooda.workers.dev',
     );
     expect(AppConfig.siteBaseUrl, AppConfig.defaultPublicBaseUrl);
     expect(link.origin, AppConfig.siteBaseUrl);

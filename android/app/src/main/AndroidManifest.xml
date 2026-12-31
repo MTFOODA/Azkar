@@ -58,7 +58,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="azkar-sadaqa.mohamed-fooda-mtf.workers.dev" />
+                    android:host="azkar-sadaqa.mtfooda.workers.dev" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

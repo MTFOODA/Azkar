@@ -4,7 +4,7 @@
 
 AZKAR is deployed as **Cloudflare Workers Static Assets**, not Cloudflare
 Pages. The existing Worker is `azkar-sadaqa`, with the production hostname
-[`azkar-sadaqa.mohamed-fooda-mtf.workers.dev`](https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev).
+[`azkar-sadaqa.mtfooda.workers.dev`](https://azkar-sadaqa.mtfooda.workers.dev).
 Supabase remains the authentication and data backend.
 
 The production pipeline is GitHub Actions. The source-template and routing
@@ -29,18 +29,18 @@ JavaScript. The protected GitHub environment therefore supplies:
 | `AZKAR_SUPABASE_URL` secret | Existing production Supabase HTTPS URL |
 | `AZKAR_SUPABASE_PUBLISHABLE_KEY` secret | Supabase anon/publishable client key only |
 | `AZKAR_AUTH_SCHEMA_VERIFIED` workflow value | `true` in the approved production configuration after the recorded schema/RLS checks |
-| Android APK download URL | Published v1.0.2 release asset; update only after a newer APK is published |
+| Android APK download URL | Published v1.1.1 release asset; update only after a newer APK is published |
 | `CLOUDFLARE_API_TOKEN` secret | Least-privilege token for deploying the existing Worker |
 | `CLOUDFLARE_ACCOUNT_ID` secret | Account that owns the Worker |
 
 The workflow writes the ignored `config/production.json` only on its runner.
 It sets `AZKAR_DEMO_MODE` to `false` and the existing public origin to
-`https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev`. It fails closed unless
+`https://azkar-sadaqa.mtfooda.workers.dev`. It fails closed unless
 the Supabase URL/key are valid and `AZKAR_AUTH_SCHEMA_VERIFIED` is an explicit
 boolean. The approved production workflow preserves its verified `true` value. Do not put a service-role
 key, database password, Cloudflare token, or other privileged secret in Flutter
 defines. The Web build is pinned to the published APK at
-`https://github.com/MTFOODA/Azkar/releases/download/v1.0.2/AZKAR-v1.0.2-android.apk`;
+`https://github.com/MTFOODA/Azkar/releases/download/v1.1.1/AZKAR-v1.1.1-android.apk`;
 the build fails if a different or unpublished URL is configured.
 
 For a local release build, copy
@@ -103,7 +103,7 @@ The workflow is
 
 The workflow retains the production authentication setting approved on `main`.
 It deploys only `main` and waits for the existing production environment
-review. Its download link targets the already published v1.0.2 APK.
+review. Its download link targets the already published v1.1.1 APK.
 
 The workflow grants `GITHUB_TOKEN` read-only `contents` permission. It does not
 deploy preview branches. Pull requests run the validation job only. The production environment
@@ -146,8 +146,8 @@ Supabase access.
 
 The application requests these exact redirects:
 
-- Signup/email confirmation: `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/dashboard`
-- Password recovery: `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev/reset-password`
+- Signup/email confirmation: `https://azkar-sadaqa.mtfooda.workers.dev/dashboard`
+- Password recovery: `https://azkar-sadaqa.mtfooda.workers.dev/reset-password`
 
 In **Supabase Dashboard → Authentication → URL Configuration**, set the Site
 URL to the production origin and add those exact URLs to the Redirect URLs

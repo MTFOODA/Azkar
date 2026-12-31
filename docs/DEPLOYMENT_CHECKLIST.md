@@ -4,7 +4,7 @@
 
 - [ ] Confirm the existing Worker is `azkar-sadaqa`; do not create a replacement.
 - [ ] Keep the production hostname
-      `https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev`.
+      `https://azkar-sadaqa.mtfooda.workers.dev`.
 - [ ] Confirm Cloudflare Workers Static Assets is the hosting mode; Pages
       commands and `pages.dev` hostnames are not used.
 - [ ] Review `wrangler.jsonc`; its Worker name must match and its assets

@@ -32,7 +32,7 @@ foreach ($requiredPath in @($indexPath, $bootstrapPath, $applicationPath)) {
 $wranglerArgs = @('--yes', 'wrangler@4.156.0')
 
 Write-Output 'Target Worker: azkar-sadaqa'
-Write-Output 'Production URL: https://azkar-sadaqa.mohamed-fooda-mtf.workers.dev'
+Write-Output 'Production URL: https://azkar-sadaqa.mtfooda.workers.dev'
 Write-Output 'Checking Cloudflare authentication...'
 & $npx.Source @wranglerArgs whoami
 if ($LASTEXITCODE -ne 0) {
