@@ -146,7 +146,7 @@ class ThemeSettings {
     final errors = <String, String>{};
     void checkHex(String key, String value) {
       if (!HexColor.isValid(value)) {
-        errors[key] = 'قيمة اللون غير صحيحة، استخدم الصيغة #RRGGBB.';
+        errors[key] = 'قيمة اللون غير صحيحة، اختر لونًا من اللوحة.';
       }
     }
 

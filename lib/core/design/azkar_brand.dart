@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import 'app_palette.dart';
 
 class AzkarBrandMark extends StatelessWidget {
@@ -13,7 +14,7 @@ class AzkarBrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
-      label: 'AZKAR | أذكار',
+      label: AppConfig.siteTitle,
       image: true,
       child: ExcludeSemantics(
         child: SizedBox.square(
@@ -44,40 +45,27 @@ class AzkarBrandLockup extends StatelessWidget {
     final textColor = isDark ? AppPalette.darkText : AppPalette.lightPrimary;
 
     return Semantics(
-      label: 'AZKAR | أذكار',
+      label: AppConfig.siteTitle,
       image: true,
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
           children: [
             AzkarBrandMark(size: markSize),
             const SizedBox(width: 10),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'AZKAR',
-                  textDirection: TextDirection.ltr,
-                  style: theme.textTheme.titleMedium?.copyWith(
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  AppConfig.siteTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
-                    height: 1.05,
+                    height: 1.5,
                   ),
                 ),
-                Text(
-                  'أذكار',
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),

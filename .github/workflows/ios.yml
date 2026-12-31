@@ -3,14 +3,20 @@ name: iOS app and widgets
 on:
   workflow_dispatch:
   push:
-    branches: [release/dhikr-sadaqa-1.2.0]
+    branches: ['release/**', main]
+    paths:
+      - 'ios/**'
+      - 'lib/**'
+      - 'packages/azkar_mobile/ios/**'
+      - 'pubspec.*'
+      - '.github/workflows/ios.yml'
 
 permissions:
   contents: read
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     env:
       BYPASS_PERMISSION_LOCATION_ALWAYS: '1'
@@ -25,8 +31,6 @@ jobs:
           cache: true
       - name: Build for iPhone without distribution credentials
         run: |
-          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
-          test -d "$DEVELOPER_DIR"
           xcodebuild -version
           flutter pub get
           flutter build ios --release --no-codesign --no-pub
@@ -42,4 +46,9 @@ jobs:
           done
           if plutil -p "$app/Info.plist" | grep -E 'NSLocationAlways|"location"|NSCameraUsage|NSMicrophoneUsage'; then exit 1; fi
           test -z "$(find "$app" -name kernel_blob.bin -print -quit)"
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            version=$(plutil -extract "$key" raw "$app/Info.plist")
+            test -n "$version"
+            test "$version" = "$(plutil -extract "$key" raw "$widget/Info.plist")"
+          done
           du -sh "$app" "$widget" "$app/Frameworks/App.framework/flutter_assets"

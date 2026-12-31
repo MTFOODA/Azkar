@@ -55,7 +55,7 @@ Future<void> handlePrayerInBackground(NotificationResponse response) async {
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'azkar_reminders',
-        'AZKAR reminders',
+        'تنبيهات ذكر و صدقة',
         icon: 'ic_notification',
         importance: Importance.high,
         priority: Priority.high,

@@ -57,7 +57,7 @@ class CompanionShell extends ConsumerWidget {
     final admin = ref.watch(adminSessionProvider) != null;
     final title =
         sections.where((e) => e.$1 == path).firstOrNull?.$2 ??
-        (path == '/quran/bookmarks' ? 'الإشارات المرجعية' : 'أذكار');
+        (path == '/quran/bookmarks' ? 'الإشارات المرجعية' : 'ذكر و صدقة');
     final account = admin
         ? '/admin/dashboard'
         : signed
@@ -82,7 +82,7 @@ class CompanionShell extends ConsumerWidget {
                 ),
                 child: Icon(Icons.mosque_outlined, color: c.onPrimary),
               ),
-              title: Text('أذكار', style: theme.textTheme.headlineMedium),
+              title: Text('ذكر و صدقة', style: theme.textTheme.headlineMedium),
               subtitle: const Text('رفيقك في العبادة'),
               onTap: () {
                 if (!wide) Navigator.of(context).pop();

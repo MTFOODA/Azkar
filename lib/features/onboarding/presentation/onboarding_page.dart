@@ -20,7 +20,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   static const _slides = <_OnboardingSlide>[
     _OnboardingSlide(
-      title: 'مرحبًا بك في أذكار',
+      title: 'مرحبًا بك في ذكر و صدقة',
       description:
           'مساحة للذكر والعبادة والصدقة الجارية؛ تجمع ما يعينك على الخير '
           'ويقرّبك ممن تحب.',
@@ -62,7 +62,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       icon: Icons.notifications_active_outlined,
     ),
     _OnboardingSlide(
-      title: 'ابدأ رحلتك مع أذكار',
+      title: 'ابدأ رحلتك مع ذكر و صدقة',
       description:
           'أنشئ حساباً لإدارة صفحاتك وإعداداتك، أو سجّل الدخول، '
           'أو تابع استكشاف المحتوى العام.',

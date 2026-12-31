@@ -448,7 +448,7 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
       darkTheme: AppTheme.dark(settings),
       themeMode: mode,
       locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
+      supportedLocales: const [Locale('ar')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

@@ -90,7 +90,7 @@ class LocalCounterNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'عدّاداتك محفوظة على هذا الجهاز/المتصفح فقط، ولا تُرسل إلى الخادم. '
+              'عدّاداتك محفوظة على هذا الجهاز فقط. '
               'قد تتأثر بالتصفح الخاص أو حذف بيانات المتصفح أو تغيير الجهاز.',
               style: theme.textTheme.bodySmall,
             ),

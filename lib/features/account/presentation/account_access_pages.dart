@@ -142,8 +142,7 @@ class _AccountLoginPageState extends ConsumerState<AccountLoginPage> {
               const Padding(
                 padding: EdgeInsets.only(top: AppPalette.spaceSm),
                 child: Text(
-                  'وضع العرض المحلي مخصص لحساب المشرف التجريبي فقط. '
-                  'تسجيل المستخدمين يتطلب إعداد Supabase والتحقق من قاعدة البيانات.',
+                  'إنشاء الحسابات غير متاح حاليًا. حاول لاحقًا.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -573,8 +572,8 @@ class _SupabaseRequiredNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Text(
-    'إنشاء الحسابات الشخصية غير متاح في وضع العرض المحلي. '
-    'اربط التطبيق بمشروع Supabase لتفعيله.',
+    'إنشاء الحسابات الشخصية غير متاح حاليًا. '
+    'يمكنك متابعة التصفح كضيف.',
     textAlign: TextAlign.center,
   );
 }

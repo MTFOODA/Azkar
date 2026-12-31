@@ -27,9 +27,6 @@ class PrayerLocationSettingsPage extends ConsumerStatefulWidget {
 class _PrayerLocationSettingsPageState
     extends ConsumerState<PrayerLocationSettingsPage> {
   final _city = TextEditingController();
-  final _country = TextEditingController();
-  final _countryCode = TextEditingController();
-  final _timezone = TextEditingController();
   ReminderPreferences _preferences = ReminderPreferences.defaults;
   PrayerLocation? _location;
   PrayerCalendar? _calendar;
@@ -48,9 +45,6 @@ class _PrayerLocationSettingsPageState
   @override
   void dispose() {
     _city.dispose();
-    _country.dispose();
-    _countryCode.dispose();
-    _timezone.dispose();
     super.dispose();
   }
 
@@ -69,9 +63,6 @@ class _PrayerLocationSettingsPageState
         _preferences = preferences;
         _location = location;
         _city.text = preferences.manualCity ?? '';
-        _country.text = preferences.manualCountry ?? '';
-        _countryCode.text = preferences.manualCountryCode ?? '';
-        _timezone.text = preferences.timezoneId ?? '';
         _method = preferences.calculationMethod;
         _asrMethod = preferences.asrMethod;
         _loading = false;
@@ -129,9 +120,6 @@ class _PrayerLocationSettingsPageState
                 : PrayerCalculationMethod.forLocation(effectiveLocation));
         _calendar = null;
         _city.text = saved.manualCity ?? '';
-        _country.text = saved.manualCountry ?? '';
-        _countryCode.text = saved.manualCountryCode ?? '';
-        _timezone.text = saved.timezoneId ?? '';
       });
       _message(
         saved.manualCity == null
@@ -306,7 +294,7 @@ class _PrayerLocationSettingsPageState
                       leading: const Icon(Icons.my_location),
                       title: const Text('استخدام الموقع الحالي'),
                       subtitle: const Text(
-                        'المواقيت تتبع موقعك الحالي والمنطقة الزمنية والتوقيت الصيفي تلقائياً. الإحداثيات لا تُرفع إلى Supabase.',
+                        'المواقيت تتبع موقعك الحالي والمنطقة الزمنية والتوقيت الصيفي تلقائياً. يمكنك إيقاف استخدام الموقع من إعدادات الهاتف.',
                       ),
                       trailing: _busy
                           ? const CircularProgressIndicator()
@@ -352,7 +340,7 @@ class _PrayerLocationSettingsPageState
                               for (final method
                                   in PrayerCalculationMethod.values)
                                 Text(
-                                  '${method.id} — ${method.label}',
+                                  method.label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -362,10 +350,7 @@ class _PrayerLocationSettingsPageState
                                   in PrayerCalculationMethod.values)
                                 DropdownMenuItem(
                                   value: method,
-                                  child: Text(
-                                    '${method.id} — ${method.label}',
-                                    softWrap: true,
-                                  ),
+                                  child: Text(method.label, softWrap: true),
                                 ),
                             ],
                             onChanged: (value) =>
@@ -430,21 +415,17 @@ class _PrayerLocationSettingsPageState
                                       ))
                                   .label,
                             ),
-                            isThreeLine: true,
-                            trailing: Text(
-                              '(${(_method ?? PrayerCalculationMethod.forLocation(_location!)).id})',
-                            ),
                           ),
                         ListTile(
-                          title: const Text('حالة البيانات'),
+                          title: const Text('تحديث المواقيت'),
                           subtitle: Text(
                             _calendar == null
                                 ? _loadError == null
                                       ? 'لم يتم التحقق بعد'
                                       : 'غير متاحة: ${friendlyMessage(_loadError)}'
                                 : _calendar!.isFromCache
-                                ? 'متاحة من التخزين المحلي دون اتصال'
-                                : 'تم التحقق من المواقيت عبر مزود البيانات',
+                                ? 'نعرض آخر مواقيت محفوظة'
+                                : 'المواقيت محدّثة',
                           ),
                           trailing: IconButton(
                             tooltip: 'التحقق الآن',
@@ -474,7 +455,7 @@ class _PrayerLocationConsent implements PrayerLocationConsent {
       builder: (context) => AlertDialog(
         title: const Text('استخدام موقع الجهاز'),
         content: const Text(
-          'سيُستخدم موقعك التقريبي لحساب مواقيت الصلاة. تُرسل الإحداثيات لخدمة AlAdhan عبر اتصال مشفّر ولا تُرسل إلى Supabase.',
+          'سيُستخدم موقعك التقريبي لحساب مواقيت الصلاة. تُرسل الإحداثيات إلى خدمة مواقيت الصلاة عبر اتصال مشفّر.',
         ),
         actions: [
           TextButton(

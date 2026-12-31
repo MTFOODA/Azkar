@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.1.2',
-    [int]$VersionCode = 7,
+    [string]$Version = '1.2.0',
+    [int]$VersionCode = 8,
     [string]$BuildTools = "$env:LOCALAPPDATA\Android\sdk\build-tools\36.0.0"
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,7 @@ $align = Join-Path $BuildTools 'zipalign.exe'
 $expected = '39fd1cc8c92f2234667b985ba68ee410999fef6d0baf3afefe8f85bbcc61091b'
 $abis = @('arm64-v8a', 'armeabi-v7a', 'x86_64')
 foreach ($type in @('android') + $abis) {
-    $file = Get-Item -LiteralPath (Join-Path $folder "AZKAR-v$Version-$type.apk")
+    $file = Get-Item -LiteralPath (Join-Path $folder "Dhikr-Sadaqa-v$Version-$type.apk")
     $cert = & $signer verify --print-certs $file.FullName
     if ($LASTEXITCODE -or !($cert -match "certificate SHA-256 digest: $expected$")) { throw "Signature failed for $type" }
     $info = & $aapt dump badging $file.FullName

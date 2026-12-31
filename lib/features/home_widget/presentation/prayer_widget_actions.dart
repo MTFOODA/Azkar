@@ -29,7 +29,7 @@ class _PrayerWidgetActionsState extends ConsumerState<PrayerWidgetActions> {
       message = pin
           ? requested
                 ? 'أكمل إضافة ويدجت الصلاة من نافذة النظام.'
-                : 'اضغط مطولاً على الشاشة الرئيسية، ثم اختر ويدجت أذكار لمواقيت الصلاة.'
+                : 'اضغط مطولاً على الشاشة الرئيسية، ثم اختر أداة مواقيت الصلاة من «ذكر و صدقة».'
           : 'تم تحديث ويدجت مواقيت الصلاة.';
     } on Object catch (error, stackTrace) {
       AppLogger.warning('Prayer widget setup failed.', error, stackTrace);

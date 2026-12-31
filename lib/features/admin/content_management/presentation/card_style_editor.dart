@@ -74,10 +74,7 @@ class _CardStyleEditorState extends State<CardStyleEditor> {
             for (final font in ArabicFonts.all)
               DropdownMenuItem(
                 value: font.id,
-                child: Text(
-                  '${font.labelAr} — ${font.labelEn}',
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(font.labelAr, overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: (value) {
@@ -146,8 +143,7 @@ class _CardStyleEditorState extends State<CardStyleEditor> {
         const SizedBox(height: AppPalette.spaceMd),
         ColorField(
           controller: _textColorController,
-          label: 'لون النص (#RRGGBB)',
-          onChanged: (value) => _change(style.copyWith(textColor: value)),
+          label: 'لون النص',
           onSwatch: (color) {
             _textColorController.text = HexColor.format(color);
             _change(style.copyWith(textColor: HexColor.format(color)));
@@ -156,8 +152,7 @@ class _CardStyleEditorState extends State<CardStyleEditor> {
         const SizedBox(height: AppPalette.spaceMd),
         ColorField(
           controller: _backgroundController,
-          label: 'لون خلفية البطاقة (#RRGGBB)',
-          onChanged: (value) => _change(style.copyWith(backgroundColor: value)),
+          label: 'لون خلفية البطاقة',
           onSwatch: (color) {
             _backgroundController.text = HexColor.format(color);
             _change(style.copyWith(backgroundColor: HexColor.format(color)));
@@ -228,13 +223,11 @@ class ColorField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.onChanged,
     required this.onSwatch,
   });
 
   final TextEditingController controller;
   final String label;
-  final ValueChanged<String> onChanged;
   final ValueChanged<Color> onSwatch;
 
   @override
@@ -242,11 +235,67 @@ class ColorField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          textDirection: TextDirection.ltr,
-          decoration: InputDecoration(labelText: label),
+        ValueListenableBuilder(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final current = HexColor.parse(
+              value.text,
+              fallback: AppPalette.lightPrimary,
+            );
+            return OutlinedButton.icon(
+              icon: CircleAvatar(radius: 12, backgroundColor: current),
+              label: Text(label),
+              onPressed: () async {
+                final channels = [
+                  current.r,
+                  current.g,
+                  current.b,
+                ].map((c) => (c * 255).round()).toList();
+                Color selected() =>
+                    Color.fromARGB(255, channels[0], channels[1], channels[2]);
+                final result = await showDialog<Color>(
+                  context: context,
+                  builder: (context) => StatefulBuilder(
+                    builder: (context, update) => AlertDialog(
+                      title: Text(label),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: selected(),
+                              radius: 28,
+                            ),
+                            for (var i = 0; i < 3; i++) ...[
+                              Text(const ['الأحمر', 'الأخضر', 'الأزرق'][i]),
+                              Slider(
+                                max: 255,
+                                divisions: 255,
+                                value: channels[i].toDouble(),
+                                onChanged: (v) =>
+                                    update(() => channels[i] = v.round()),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('إلغاء'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, selected()),
+                          child: const Text('اختيار'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+                if (context.mounted && result != null) onSwatch(result);
+              },
+            );
+          },
         ),
         const SizedBox(height: 8),
         Wrap(

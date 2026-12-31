@@ -488,7 +488,7 @@ class UnconfiguredAccountAuthService implements AccountAuthService {
   const UnconfiguredAccountAuthService();
 
   Never _unavailable() => throw const AppException(
-    'يتطلب إنشاء الحسابات وتسجيل الدخول ربط التطبيق بمشروع Supabase.',
+    'خدمة الحسابات غير متاحة مؤقتًا. يمكنك المتابعة كضيف.',
   );
 
   @override

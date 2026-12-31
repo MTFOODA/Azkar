@@ -20,7 +20,7 @@ class ReligiousSourcesPage extends StatelessWidget {
         ),
         ListTile(
           leading: const Icon(Icons.open_in_new),
-          title: const Text('Tanzil — المصدر وشروط الاستخدام'),
+          title: const Text('مشروع تنزيل وشروط الاستخدام'),
           subtitle: const Text('tanzil.net/pub/download/index.php'),
           onTap: () =>
               launchUrl(Uri.parse('https://tanzil.net/pub/download/index.php')),
@@ -29,12 +29,12 @@ class ReligiousSourcesPage extends StatelessWidget {
           leading: Icon(Icons.schedule_outlined),
           title: Text('مواقيت الصلاة — الهيئة المصرية العامة للمساحة'),
           subtitle: Text(
-            'طريقة مصر رقم 5 من AlAdhan هي الإعداد الافتراضي. قد تختلف الحسابات عن الجداول الرسمية لبعض المواقع.',
+            'تُختار طريقة الحساب وفقًا لإعدادات الصلاة. قد تختلف الحسابات عن الجداول الرسمية لبعض المواقع.',
           ),
         ),
         ListTile(
           leading: const Icon(Icons.open_in_new),
-          title: const Text('AlAdhan — طرق الحساب'),
+          title: const Text('طرق حساب الصلاة لدى خدمة الأذان'),
           subtitle: const Text('api.aladhan.com/v1/methods'),
           onTap: () =>
               launchUrl(Uri.parse('https://api.aladhan.com/v1/methods')),
@@ -59,7 +59,7 @@ class ReligiousSourcesPage extends StatelessWidget {
           ),
           (
             'مختارات الكتب الستة',
-            'ترقيم النسخة الإلكترونية من Hadith API. لا تتضمن نسخة الصحيحين حكمًا منفصلًا لكل رواية. تعرض السنن مختارات بدرجات صحيحة أو حسنة في الفهرس.',
+            'ترقيم النسخة الإلكترونية من مكتبة الحديث. لا تتضمن نسخة الصحيحين حكمًا منفصلًا لكل رواية. تعرض السنن مختارات بدرجات صحيحة أو حسنة في الفهرس.',
             'https://github.com/fawazahmed0/hadith-api',
           ),
         ])
@@ -73,7 +73,7 @@ class ReligiousSourcesPage extends StatelessWidget {
           leading: const Icon(Icons.open_in_new),
           title: const Text('تفسير السعدي وابن كثير'),
           subtitle: const Text(
-            'نصوص عربية من Tafsir API تُحمَّل عند اختيار الآية.',
+            'يظهر التفسير داخل المصحف عند الضغط المطوّل على الآية.',
           ),
           onTap: () =>
               launchUrl(Uri.parse('https://github.com/spa5k/tafsir_api')),

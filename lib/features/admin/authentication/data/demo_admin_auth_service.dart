@@ -38,7 +38,7 @@ class DemoAdminAuthService implements AdminAuthService {
     if (this.email.trim().isEmpty || this.password.isEmpty) {
       throw const AppException(
         'بيانات دخول العرض التجريبي غير مهيأة. '
-        'عيّن AZKAR_DEMO_ADMIN_EMAIL وAZKAR_DEMO_ADMIN_PASSWORD.',
+        'دخول المشرفين غير متاح حاليًا.',
       );
     }
     // A small delay makes the UI behave like a real sign-in without pretending
@@ -67,9 +67,7 @@ class DemoAdminAuthService implements AdminAuthService {
 
   @override
   Future<void> sendPasswordReset(String email) async {
-    throw const AppException(
-      'استعادة كلمة المرور متاحة عند ربط المشروع بـ Supabase.',
-    );
+    throw const AppException('استعادة كلمة المرور غير متاحة حاليًا.');
   }
 
   Future<void> dispose() => _controller.close();

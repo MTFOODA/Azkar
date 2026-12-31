@@ -162,26 +162,8 @@ class AppConfig {
     required bool schemaVerified,
     bool productionBuild = kReleaseMode,
   }) {
-    if (forceDemoMode) {
-      return 'وضع العرض المحلي مفعّل. شغّل التطبيق مع '
-          '--dart-define=AZKAR_DEMO_MODE=false بعد إعداد Supabase.';
-    }
-    if (!hasSupabaseUrl || !hasSupabasePublishableKey) {
-      final missing = missingSupabaseSettings
-          .map(
-            (setting) => setting == 'SUPABASE_ANON_KEY (anon/publishable key)'
-                ? 'مفتاح SUPABASE_ANON_KEY عام وصالح'
-                : setting,
-          )
-          .toList();
-      return 'إعداد Supabase غير مكتمل: ${missing.join(' و ')}. مرّر القيم '
-          'إلى Flutter باستخدام --dart-define-from-file=config/dev.json. '
-          'يجب أن يكون المفتاح '
-          'العام anon/publishable؛ لن يقبل التطبيق مفتاحًا سريًا أو '
-          'مفتاح service_role.';
-    }
-    if (demoMode) {
-      return 'يتعذر تفعيل التسجيل ما دام التطبيق يستخدم وضع العرض المحلي.';
+    if (forceDemoMode || demoMode || !hasSupabaseCredentials) {
+      return 'التسجيل غير متاح حاليًا. يمكنك المتابعة كضيف.';
     }
     return schemaGateMessage(
       schemaVerified: schemaVerified,
@@ -225,9 +207,7 @@ class AppConfig {
   static String memorialPagePath(String slug) =>
       '/m/${Uri.encodeComponent(slug)}';
 
-  static const String siteNameAr = 'أذكار';
-  static const String siteNameEn = 'AZKAR';
-  static const String siteTitle = 'AZKAR | أذكار';
+  static const String siteTitle = 'ذكر و صدقة';
   static const String siteDescription =
       'منصة إسلامية مجانية للأذكار والأدعية والقرآن والأحاديث، صدقة جارية. '
       'اقرأ، سبّح، وشارك الأجر.';

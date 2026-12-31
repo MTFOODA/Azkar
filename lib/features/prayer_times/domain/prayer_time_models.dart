@@ -28,8 +28,8 @@ extension PrayerNameX on PrayerName {
 }
 
 enum AsrCalculationMethod {
-  standard(0, 'Standard'),
-  hanafi(1, 'Hanafi');
+  standard(0, 'الجمهور'),
+  hanafi(1, 'المذهب الحنفي');
 
   const AsrCalculationMethod(this.id, this.label);
 
@@ -46,29 +46,29 @@ enum AsrCalculationMethod {
 }
 
 enum PrayerCalculationMethod {
-  jafari(0, 'Shia Ithna-Ashari'),
-  karachi(1, 'University of Islamic Sciences, Karachi'),
-  northAmerica(2, 'Islamic Society of North America'),
-  muslimWorldLeague(3, 'Muslim World League'),
-  ummAlQura(4, 'Umm Al-Qura University, Makkah'),
-  egyptianGeneralAuthority(5, 'Egyptian General Authority of Survey'),
-  tehran(7, 'Institute of Geophysics, University of Tehran'),
-  gulf(8, 'Gulf Region'),
-  kuwait(9, 'Kuwait'),
-  qatar(10, 'Qatar'),
-  singapore(11, 'Majlis Ugama Islam Singapura'),
-  france(12, 'Union Organization Islamic de France'),
-  turkey(13, 'Diyanet İşleri Başkanlığı, Turkey'),
-  russia(14, 'Spiritual Administration of Muslims of Russia'),
-  moonsightingCommittee(15, 'Moonsighting Committee'),
-  dubai(16, 'Dubai'),
-  jakim(17, 'Jabatan Kemajuan Islam Malaysia'),
-  tunisia(18, 'Tunisia'),
-  algeria(19, 'Algeria'),
-  indonesia(20, 'Kementerian Agama Republik Indonesia'),
-  morocco(21, 'Morocco'),
-  portugal(22, 'Portugal'),
-  jordan(23, 'Jordan');
+  jafari(0, 'المذهب الجعفري'),
+  karachi(1, 'جامعة العلوم الإسلامية بكراتشي'),
+  northAmerica(2, 'الجمعية الإسلامية لأمريكا الشمالية'),
+  muslimWorldLeague(3, 'رابطة العالم الإسلامي'),
+  ummAlQura(4, 'جامعة أم القرى بمكة'),
+  egyptianGeneralAuthority(5, 'الهيئة المصرية العامة للمساحة'),
+  tehran(7, 'معهد الجيوفيزياء بجامعة طهران'),
+  gulf(8, 'تقويم الخليج'),
+  kuwait(9, 'تقويم الكويت'),
+  qatar(10, 'تقويم قطر'),
+  singapore(11, 'المجلس الإسلامي في سنغافورة'),
+  france(12, 'اتحاد المنظمات الإسلامية في فرنسا'),
+  turkey(13, 'رئاسة الشؤون الدينية التركية'),
+  russia(14, 'الإدارة الدينية لمسلمي روسيا'),
+  moonsightingCommittee(15, 'لجنة تحرّي الهلال'),
+  dubai(16, 'تقويم دبي'),
+  jakim(17, 'دائرة التنمية الإسلامية الماليزية'),
+  tunisia(18, 'تقويم تونس'),
+  algeria(19, 'تقويم الجزائر'),
+  indonesia(20, 'وزارة الشؤون الدينية الإندونيسية'),
+  morocco(21, 'تقويم المغرب'),
+  portugal(22, 'تقويم البرتغال'),
+  jordan(23, 'تقويم الأردن');
 
   const PrayerCalculationMethod(this.id, this.label);
 
@@ -120,7 +120,7 @@ class PrayerLocation {
     _validateTimezone(timezoneId);
     return PrayerLocation._(
       kind: PrayerLocationKind.city,
-      label: '$trimmedCity, $trimmedCountry',
+      label: 'الموقع المحفوظ',
       city: trimmedCity,
       country: trimmedCountry,
       countryCode: _normalizeCountryCode(countryCode),
@@ -218,7 +218,6 @@ class PrayerMonth {
   int get dayCount => DateTime.utc(year, month + 1, 0).day;
 
   String get cacheId => '$year-${month.toString().padLeft(2, '0')}';
-
 }
 
 class PrayerHijriDate {
@@ -481,7 +480,7 @@ class PrayerTimeZones {
       return timezone.getLocation(timezoneId);
     } on Object catch (error) {
       throw PrayerTimesDataException(
-        'معرّف المنطقة الزمنية غير صالح: $timezoneId',
+        'تعذّر تحديد التوقيت المحلي.',
         cause: error,
       );
     }

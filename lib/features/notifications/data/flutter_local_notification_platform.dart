@@ -19,8 +19,8 @@ class FlutterLocalNotificationPlatform
        _runtime = runtime ?? MobileRuntime.current();
 
   static const channelId = 'azkar_reminders';
-  static const channelName = 'AZKAR reminders';
-  static const channelDescription = 'Scheduled AZKAR reminders';
+  static const channelName = 'تنبيهات ذكر و صدقة';
+  static const channelDescription = 'مواقيت الصلاة وتذكيرات العبادة';
   static const categoryId = 'azkar_reminder_v1';
 
   final FlutterLocalNotificationsPlugin _plugin;
@@ -212,8 +212,8 @@ class FlutterLocalNotificationPlatform
     final redact =
         hideContentOnLockScreen &&
         _runtime.platform != MobileRuntimePlatform.android;
-    final visibleTitle = redact ? 'AZKAR | أذكار' : title;
-    final visibleBody = redact ? 'لديك تذكير من أذكار.' : body;
+    final visibleTitle = redact ? 'ذكر و صدقة' : title;
+    final visibleBody = redact ? 'لديك تذكير من «ذكر و صدقة».' : body;
     await _plugin.zonedSchedule(
       id: id,
       title: visibleTitle,

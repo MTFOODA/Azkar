@@ -2,24 +2,24 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "AZKAR — Android (compact)",
+      "name": "ذكر و صدقة — Android (compact)",
       "request": "launch",
       "type": "dart",
       "debuggerType": "dart",
       "templateFor": "lib/main.dart",
       "cwd": "${workspaceFolder}",
       "program": "lib/main.dart",
-      "preLaunchTask": "AZKAR: Install compact build on development phone",
+      "preLaunchTask": "ذكر و صدقة: Install compact build on development phone",
       "console": "debugConsole"
     },
     {
-      "name": "AZKAR — Web (Supabase Development)",
+      "name": "ذكر و صدقة — Web (Supabase Development)",
       "request": "launch",
       "type": "dart",
       "deviceId": "edge",
       "program": "lib/main.dart",
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "AZKAR: Verify Supabase Development Configuration",
+      "preLaunchTask": "ذكر و صدقة: Verify Supabase Development Configuration",
       "toolArgs": [
         "--dart-define-from-file=config/dev.json"
       ]

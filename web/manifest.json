@@ -1,11 +1,13 @@
 {
-    "name": "AZKAR | أذكار",
-    "short_name": "AZKAR",
+    "name": "ذكر و صدقة",
+    "short_name": "ذكر و صدقة",
+    "lang": "ar",
+    "dir": "rtl",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F8F5EC",
     "theme_color": "#064E3B",
-    "description": "AZKAR | أذكار — صدقة جارية",
+    "description": "ذكر و صدقة — صدقة جارية",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

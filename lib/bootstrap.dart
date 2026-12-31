@@ -17,7 +17,7 @@ void _registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final font in ArabicFonts.all) {
       yield LicenseEntryWithLineBreaks(<String>[
-        'AZKAR Arabic Fonts',
+        'خطوط ذكر و صدقة',
       ], font.license);
     }
   });

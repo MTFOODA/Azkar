@@ -658,9 +658,7 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
                                   ? 'مواقيت محفوظة للاستخدام دون اتصال'
                                   : 'بيانات المواقيت محدثة',
                             ),
-                            subtitle: Text(
-                              'المنطقة الزمنية: ${_data!.timezoneId}',
-                            ),
+                            subtitle: Text('بالتوقيت المحلي لموقع الصلاة'),
                           ),
                         ),
                         const SizedBox(height: AppPalette.spaceMd),

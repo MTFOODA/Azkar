@@ -239,9 +239,7 @@ class PublicNavigationDrawer extends ConsumerWidget {
             ListTile(
               key: const ValueKey('about-developer'),
               leading: const Icon(Icons.info_outline_rounded),
-              title: Text(
-                _isEnglish(context) ? 'About Developer' : 'عن المطوّر',
-              ),
+              title: Text('عن المطوّر'),
               onTap: () => _go(context, '/about-developer'),
             ),
           ],
@@ -249,9 +247,6 @@ class PublicNavigationDrawer extends ConsumerWidget {
       ),
     );
   }
-
-  bool _isEnglish(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'en';
 
   Future<void> _openNotifications(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);

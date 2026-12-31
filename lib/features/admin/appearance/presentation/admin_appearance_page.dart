@@ -211,8 +211,7 @@ class _AdminAppearancePageState extends ConsumerState<AdminAppearancePage> {
             padding: const EdgeInsets.only(bottom: AppPalette.spaceMd),
             child: ColorField(
               controller: _controllers[entry.key]!,
-              label: '${entry.value} (#RRGGBB)',
-              onChanged: (_) => _changed(),
+              label: entry.value,
               onSwatch: (color) {
                 _controllers[entry.key]!.text = HexColor.format(color);
                 _changed();
@@ -227,10 +226,7 @@ class _AdminAppearancePageState extends ConsumerState<AdminAppearancePage> {
             for (final font in ArabicFonts.all)
               DropdownMenuItem(
                 value: font.id,
-                child: Text(
-                  '${font.labelAr} — ${font.labelEn}',
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(font.labelAr, overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: (value) {

@@ -99,9 +99,9 @@ class _NotificationCenterPageState
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('تعذّر تحديث الجدول: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر تحديث مواعيد التذكير. حاول مرة أخرى.')),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -195,8 +195,8 @@ class _NotificationCenterPageState
             }),
             subtitle: Text(
               service.isSupported
-                  ? 'الجدولة محلية ويظل وقت التسليم خاضعاً لنظام التشغيل.'
-                  : 'تظل الإعدادات قابلة للعرض؛ لا تُجدول إشعارات المتصفح أو سطح المكتب.',
+                  ? 'اضغط لضبط التنبيهات على هذا الجهاز.'
+                  : 'لتلقّي التنبيهات، افتح التطبيق على الهاتف.',
             ),
             onTap: service.isSupported
                 ? () async {
@@ -209,10 +209,8 @@ class _NotificationCenterPageState
         Card(
           child: ListTile(
             leading: const Icon(Icons.schedule_outlined),
-            title: const Text('جداول مسجلة مع النظام'),
-            subtitle: Text(
-              '$_registeredCount تنبيهاً مسجلاً حالياً. هذا الرقم لا يؤكد التسليم.',
-            ),
+            title: const Text('التنبيهات القادمة'),
+            subtitle: Text('$_registeredCount تنبيهًا بانتظار موعده.'),
             trailing: const Icon(Icons.info_outline),
           ),
         ),

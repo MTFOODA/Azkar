@@ -12,7 +12,6 @@ dependencies:
     path: packages/azkar_mobile
   flutter:
     sdk: flutter
-  font_awesome_flutter: ^11.0.0
   flutter_web_plugins:
     sdk: flutter
   flutter_localizations:
@@ -53,7 +52,7 @@ flutter:
   # lib/core/typography/arabic_font_loader.dart). Bundling all 10 families in the
   # `fonts:` section would force every visitor to download ~4.8 MB up front.
   assets:
-    - assets/branding/
+    - assets/branding/cairo-dawn.webp
     - assets/data/
     - assets/data/quick_content_library/
     - assets/fonts/amiri/

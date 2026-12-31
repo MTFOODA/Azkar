@@ -69,7 +69,7 @@ class QuickContentPreset {
           : source,
       description:
           data['description'] as String? ??
-          (hadithBookEntry ? 'ترقيم النسخة الإلكترونية • Hadith API' : null) ??
+          (hadithBookEntry ? 'ترقيم النسخة الإلكترونية للحديث' : null) ??
           (data['excerpt'] == true
               ? 'مقتطف من الحديث؛ المرجع: ${data['url']}'
               : null),

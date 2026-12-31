@@ -27,7 +27,7 @@ if ($Action -ne 'Install') {
     if ($Action -eq 'Console') {
         $since = Get-Content -LiteralPath 'build/local-phone/log-start.txt' -Raw
         if ($since.Trim() -notmatch '^\d{10}\.\d+$') { throw 'Missing application launch time.' }
-        Write-Output 'AZKAR | Android release mode | Flutter and crash logs'
+        Write-Output 'Dhikr & Sadaqa | Android release mode | Flutter and crash logs'
         # VS Code can end the Dart process without closing the ADB subprocess.
         # Keep a handle to this session and close its reader even on a quiet log.
         $owner = [Diagnostics.Process]::GetProcessById($OwnerId)

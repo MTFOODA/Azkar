@@ -78,7 +78,7 @@ abstract class FeatureLauncherWidgetProvider : AppWidgetProvider() {
         views.setInt(R.id.feature_background,"setImageAlpha",surfaceAlpha(config))
         val type = WidgetTypography(context, config)
         val numbers = config.optString("numerals","arabic")
-        var primary = snapshot?.optString("primary") ?: "افتح أذكار لعرض البيانات"
+        var primary = snapshot?.optString("primary") ?: "افتح «ذكر و صدقة» لعرض البيانات"
         var secondary = snapshot?.optString("secondary") ?: ""
         val details = snapshot?.optJSONObject("details")
         var countdown = 0L

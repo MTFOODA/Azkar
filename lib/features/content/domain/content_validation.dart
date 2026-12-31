@@ -55,8 +55,7 @@ class ContentValidation {
         _hasUnsafeMarkup(item.title) ||
         _hasUnsafeMarkup(item.description ?? '') ||
         _hasUnsafeMarkup(item.source ?? '')) {
-      errors['arabicText'] =
-          'المحتوى يحتوي على وسوم أو أوامر غير مسموحة (HTML/JavaScript).';
+      errors['arabicText'] = 'المحتوى يحتوي على وسوم أو أوامر غير مسموحة.';
     }
 
     switch (item.type) {
@@ -87,7 +86,8 @@ class ContentValidation {
         } else if (url.length > maxUrlLength) {
           errors['videoUrl'] = 'الرابط طويل جدًا.';
         } else if (!YoutubeUrl.isValid(url)) {
-          errors['videoUrl'] = 'رابط يوتيوب غير صالح. الصيغ المدعومة: youtube.com/watch?v=… أو youtu.be/… أو /shorts/…';
+          errors['videoUrl'] =
+              'رابط يوتيوب غير صالح. انسخ الرابط من زر المشاركة في يوتيوب.';
         }
         break;
       case ContentType.dedication:

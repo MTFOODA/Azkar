@@ -168,7 +168,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 label(R.id.widget_gregorian, "$gregorianLabel م")
                 label(R.id.widget_hijri, hijriLabel)
                 if (todayTimes == null) {
-                    label(R.id.widget_next, "افتح أذكار لتحديث مواقيت اليوم")
+                    label(R.id.widget_next, "افتح «ذكر و صدقة» لتحديث مواقيت اليوم")
                     return views
                 }
                 // Sunrise is an astronomical event, not an obligatory prayer.
@@ -185,10 +185,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 }
                 label(R.id.widget_next, if (nextName != null)
                     "القادمة: $nextName\n${timeFormat.format(Date(nextTime))}"
-                    else "افتح أذكار لتحديث الصلاة القادمة")
+                    else "افتح «ذكر و صدقة» لتحديث الصلاة القادمة")
                 if(preview==null) scheduleRefresh(context, now, nextTime, zone)
             } catch (_: Exception) {
-                label(R.id.widget_next, "افتح أذكار لتحديث المواقيت")
+                label(R.id.widget_next, "افتح «ذكر و صدقة» لتحديث المواقيت")
             }
             return views
         }

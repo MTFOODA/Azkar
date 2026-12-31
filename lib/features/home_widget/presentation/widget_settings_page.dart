@@ -319,7 +319,8 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
       _pending = key;
     });
     final bridge = ref.read(nativeWidgetBridgeProvider);
-    var message = 'اضغط مطولاً على الشاشة الرئيسية واختر الأدوات ثم أذكار.';
+    var message =
+        'اضغط مطولاً على الشاشة الرئيسية واختر الأدوات ثم «ذكر و صدقة».';
     try {
       if (await bridge.supportsPin()) {
         if (!mounted) return;

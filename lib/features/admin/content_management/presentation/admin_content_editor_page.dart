@@ -832,11 +832,7 @@ class _AdminContentEditorPageState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _field('title', 'عنوان الفيديو (اختياري)'),
-        _field(
-          'videoUrl',
-          'رابط يوتيوب أو Shorts',
-          direction: TextDirection.ltr,
-        ),
+        _field('videoUrl', 'رابط مقطع يوتيوب', direction: TextDirection.ltr),
         _field('description', 'وصف (اختياري)', maxLines: 3),
       ],
     );

@@ -1,7 +1,7 @@
 <resources>
     <string name="remembrance_widget_name">صدقة جارية للمتوفى</string>
     <string name="remembrance_widget_description">بطاقات الإهداء والدعاء للمتوفى</string>
-    <string name="prayer_widget_name">أذكار ومواقيت الصلاة</string>
+    <string name="prayer_widget_name">ذكر و صدقة • مواقيت الصلاة</string>
     <string name="prayer_widget_description">مواقيت اليوم والصلاة القادمة حسب موقع الصلاة المحفوظ</string>
     <string name="worship_widget_name">متابعة العبادة اليومية</string>
     <string name="worship_widget_description">الصلاة والتسبيح والورد مع كل صلاة، والكهف يوم الجمعة</string>

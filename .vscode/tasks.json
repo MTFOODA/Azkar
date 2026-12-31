@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "AZKAR: Install compact build on development phone",
+      "label": "ذكر و صدقة: Install compact build on development phone",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -13,7 +13,7 @@
       "problemMatcher": []
     },
     {
-      "label": "AZKAR: Android logs (app only)",
+      "label": "ذكر و صدقة: Android logs (app only)",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -24,7 +24,7 @@
       "problemMatcher": []
     },
     {
-      "label": "AZKAR: Verify Supabase Development Configuration",
+      "label": "ذكر و صدقة: Verify Supabase Development Configuration",
       "type": "process",
       "command": "powershell.exe",
       "args": [

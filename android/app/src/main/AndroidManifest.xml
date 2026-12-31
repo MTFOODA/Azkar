@@ -7,7 +7,7 @@
     <application
         android:usesCleartextTraffic="false"
         android:allowBackup="false"
-        android:label="AZKAR | أذكار"
+        android:label="ذكر و صدقة"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <receiver android:name=".ReminderRefreshReceiver" android:exported="false">

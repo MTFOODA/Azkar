@@ -63,7 +63,7 @@ class QuranDatasetRepository {
         stackTrace,
       );
       throw const AppException(
-        'تعذّر تحميل فهرس السور. تأكد من تضمين ملفات البيانات.',
+        'تعذّر تحميل فهرس السور. حاول مرة أخرى.',
         technical: 'quran_index.json load failure',
       );
     }

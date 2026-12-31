@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/design/app_palette.dart';
@@ -15,140 +15,86 @@ class AboutDeveloperPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    final download = AppConfig.androidApkDownloadUri;
+    final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppPalette.spaceMd),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: 600),
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(AppPalette.spaceLg),
-              child: Directionality(
-                textDirection: isEnglish
-                    ? TextDirection.ltr
-                    : TextDirection.rtl,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: AzkarBrandLockup(markSize: 64)),
-                    const SizedBox(height: AppPalette.spaceLg),
-                    Text(
-                      isEnglish ? 'About the Developer' : 'عن المطوّر',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppPalette.spaceMd),
-                    Text(
-                      'Mohamed Fooda',
-                      style: Theme.of(context).textTheme.titleLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppPalette.spaceLg),
-                    Text(
-                      isEnglish
-                          ? 'AZKAR is an ongoing charity. We ask Allah to accept it and reward everyone who reads, shares, and contributes to spreading good.'
-                          : 'هذا التطبيق صدقة جارية، نسأل الله أن يتقبله وأن يجعل أجره لكل من قرأ وشارك وساهم في نشر الخير.',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppPalette.spaceLg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: AzkarBrandLockup()),
+                  const SizedBox(height: AppPalette.spaceMd),
+                  const Text(
+                    'صدقة جارية نسأل الله أن يتقبّلها، وأن يكتب أجرها لكل من قرأ وشارك ودلّ على الخير.',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (kIsWeb && download != null) ...[
+                    const Divider(height: 40),
                     FilledButton.icon(
-                      key: const ValueKey('android-apk-download'),
-                      onPressed: () =>
-                          _downloadAndroid(context, isEnglish: isEnglish),
-                      icon: const Icon(Icons.android),
-                      label: Text(
-                        isEnglish
-                            ? 'Download Android app'
-                            : 'تحميل نسخة أندرويد',
-                      ),
+                      onPressed: () => _open(context, download.toString()),
+                      icon: const Icon(Icons.download_rounded),
+                      label: const Text('تنزيل التطبيق لأندرويد'),
                     ),
-                    if (_androidVersion == '1.1.2' &&
-                        AppConfig.androidApkDownloadUri?.host == 'github.com')
+                    if (download.host == 'github.com' &&
+                        download.path.endsWith('-android.apk'))
                       ExpansionTile(
-                        title: Text(
-                          isEnglish
-                              ? 'Smaller Android downloads'
-                              : 'نسخ أندرويد بحجم أصغر',
-                        ),
-                        subtitle: Text(
-                          isEnglish ? 'Use the main download if unsure' : 'لو مش عارف معمارية جهازك استخدم النسخة الشاملة بالأعلى',
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text('نسخ أصغر حسب نوع الجهاز'),
+                        subtitle: const Text(
+                          'إذا لم تعرف نوع جهازك، اختر التنزيل الشامل أعلاه.',
                         ),
                         children: [
-                          for (final abi in const [
-                            'arm64-v8a',
-                            'armeabi-v7a',
-                            'x86_64',
-                          ])
+                          for (final choice in const {
+                            'arm64-v8a': 'معظم الهواتف الحديثة',
+                            'armeabi-v7a': 'الهواتف الأقدم ذات ٣٢ بت',
+                            'x86_64': 'أجهزة إنتل ذات ٦٤ بت',
+                          }.entries)
                             ListTile(
                               leading: const Icon(Icons.download_outlined),
-                              title: Text(
-                                abi,
-                                textDirection: TextDirection.ltr,
-                              ),
-                              subtitle: Text(switch (abi) {
-                                'arm64-v8a' =>
-                                  isEnglish
-                                      ? 'Most modern phones'
-                                      : 'معظم الهواتف الحديثة',
-                                'armeabi-v7a' =>
-                                  isEnglish
-                                      ? '32-bit ARM devices'
-                                      : 'هواتف ARM ذات ٣٢ بت',
-                                _ =>
-                                  isEnglish
-                                      ? '64-bit Intel devices'
-                                      : 'أجهزة Intel ذات ٦٤ بت',
-                              }),
-                              onTap: () => _downloadAndroid(
+                              title: Text(choice.value),
+                              onTap: () => _open(
                                 context,
-                                isEnglish: isEnglish,
-                                abi: abi,
+                                download
+                                    .replace(
+                                      path: download.path.replaceFirst(
+                                        '-android.apk',
+                                        '-${choice.key}.apk',
+                                      ),
+                                    )
+                                    .toString(),
                               ),
                             ),
                         ],
                       ),
-                    if (_androidVersion != null) ...[
-                      const SizedBox(height: AppPalette.spaceSm),
-                      Text(
-                        isEnglish
-                            ? 'Android version $_androidVersion'
-                            : 'إصدار أندرويد $_androidVersion',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                    const SizedBox(height: AppPalette.spaceLg),
-                    OutlinedButton.icon(
-                      onPressed: () => _openProfile(
-                        context,
-                        linkedInUrl,
-                        isEnglish: isEnglish,
-                      ),
-                      icon: const FaIcon(
-                        FontAwesomeIcons.linkedinIn,
-                        size: 20,
-                        semanticLabel: 'LinkedIn',
-                      ),
-                      label: const Text('LinkedIn'),
-                    ),
-                    const SizedBox(height: AppPalette.spaceSm),
-                    OutlinedButton.icon(
-                      onPressed: () => _openProfile(
-                        context,
-                        githubUrl,
-                        isEnglish: isEnglish,
-                      ),
-                      icon: const FaIcon(
-                        FontAwesomeIcons.github,
-                        size: 20,
-                        semanticLabel: 'GitHub',
-                      ),
-                      label: const Text('GitHub'),
-                    ),
                   ],
-                ),
+                  const Divider(height: 40),
+                  Text(
+                    'تطوير محمد فودة',
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      for (final profile in const {
+                        linkedInUrl: 'لينكدإن',
+                        githubUrl: 'جيت هب',
+                      }.entries)
+                        TextButton.icon(
+                          onPressed: () => _open(context, profile.key),
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: Text(profile.value),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -157,59 +103,11 @@ class AboutDeveloperPage extends StatelessWidget {
     );
   }
 
-  String? get _androidVersion {
-    for (final segment
-        in AppConfig.androidApkDownloadUri?.pathSegments ?? <String>[]) {
-      final match = RegExp(r'^v(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$')
-          .firstMatch(segment);
-      if (match != null) return match.group(1);
-    }
-    return null;
-  }
-
-  Future<void> _downloadAndroid(
-    BuildContext context, {
-    required bool isEnglish,
-    String? abi,
-  }) async {
-    final base = AppConfig.androidApkDownloadUri;
-    final uri = abi == null
-        ? base
-        : base?.resolve('AZKAR-v$_androidVersion-$abi.apk');
-    final opened =
-        uri != null && await SharingService.openExternal(uri.toString());
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            uri == null
-                ? (isEnglish
-                      ? 'The Android download is not available yet.'
-                      : 'رابط تحميل نسخة أندرويد غير متاح حالياً.')
-                : (isEnglish
-                      ? 'Unable to open the Android download.'
-                      : 'تعذّر فتح رابط تحميل أندرويد.'),
-          ),
-        ),
-      );
-    }
-  }
-
-  Future<void> _openProfile(
-    BuildContext context,
-    String url, {
-    required bool isEnglish,
-  }) async {
+  Future<void> _open(BuildContext context, String url) async {
     final opened = await SharingService.openExternal(url);
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isEnglish
-                ? 'Unable to open the profile link.'
-                : 'تعذّر فتح رابط الملف الشخصي.',
-          ),
-        ),
+        const SnackBar(content: Text('تعذّر فتح الرابط. حاول مرة أخرى.')),
       );
     }
   }

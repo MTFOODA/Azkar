@@ -158,15 +158,6 @@ class _NavigationList extends ConsumerWidget {
             title: AzkarBrandLockup(),
             subtitle: Text('إدارة المحتوى والمظهر'),
           ),
-          if (session != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                session.email as String,
-                style: Theme.of(context).textTheme.bodySmall,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
           const Divider(),
           for (final destination in allAdminDestinations)
             ListTile(

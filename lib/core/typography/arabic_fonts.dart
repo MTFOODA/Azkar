@@ -245,7 +245,7 @@ class ArabicFonts {
     ArabicFontSpec(
       id: ibmPlexSansArabic,
       family: 'IBMPlexSansArabic',
-      labelAr: 'IBM بلكس',
+      labelAr: 'آي بي إم بلكس',
       labelEn: 'IBM Plex Sans Arabic',
       descriptionAr: 'خط واجهات حديث عالي الوضوح للأحجام الصغيرة.',
       assets: <FontAssetRef>[

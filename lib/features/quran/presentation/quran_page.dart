@@ -332,7 +332,7 @@ class _QuranPageState extends ConsumerState<QuranPage> {
             child: ListTile(
               leading: CircleAvatar(child: Text('${surah.number}')),
               title: Text(surah.name, textDirection: TextDirection.rtl),
-              subtitle: Text('${surah.englishName} • ${surah.ayahCount} آية'),
+              subtitle: Text('${surah.ayahCount} آية'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(surah.number),
             ),
@@ -362,7 +362,7 @@ class _QuranPageState extends ConsumerState<QuranPage> {
         TextButton.icon(
           onPressed: () => context.push('/sources'),
           icon: const Icon(Icons.info_outline),
-          label: const Text('المصدر: مشروع تنزيل — Tanzil.net'),
+          label: const Text('المصدر • مشروع تنزيل'),
         ),
       ],
     );
@@ -453,7 +453,7 @@ class _QuranPageState extends ConsumerState<QuranPage> {
                     );
                     final tools = <Widget>[
                       IconButton(
-                        tooltip: 'Increase Quran text size',
+                        tooltip: 'تكبير خط القرآن',
                         onPressed: _fontScale >= 1.5
                             ? null
                             : () => _changeFont(1),
@@ -461,7 +461,7 @@ class _QuranPageState extends ConsumerState<QuranPage> {
                       ),
                       Text('${(_fontScale * 100).round()}%'),
                       IconButton(
-                        tooltip: 'Decrease Quran text size',
+                        tooltip: 'تصغير خط القرآن',
                         onPressed: _fontScale <= .8
                             ? null
                             : () => _changeFont(-1),

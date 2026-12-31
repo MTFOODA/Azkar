@@ -32,7 +32,7 @@ class UnconfiguredMemorialPageRepository implements MemorialPageRepository {
   const UnconfiguredMemorialPageRepository();
 
   AppException get _unavailable =>
-      const AppException('تتطلب الصفحات الشخصية ربط التطبيق بمشروع Supabase.');
+      const AppException('تعذّر الوصول إلى صفحات الصدقة الجارية. حاول لاحقًا.');
 
   @override
   Future<List<MemorialPage>> fetchOwnedPages() async => throw _unavailable;

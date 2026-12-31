@@ -239,7 +239,7 @@ class _QuickContentPickerState extends State<QuickContentPicker> {
                                                 ),
                                               if (item.hadithBookEntry)
                                                 const Text(
-                                                  'الرقم حسب فهرس Hadith API',
+                                                  'الرقم حسب فهرس الحديث',
                                                 ),
                                               if (item.data['excerpt'] == true)
                                                 const Text('مقتطف من الحديث'),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'app_config.dart';
 import '../design/app_palette.dart';
 
 class SupabaseConfigurationErrorPage extends StatelessWidget {
@@ -7,6 +10,10 @@ class SupabaseConfigurationErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    title: AppConfig.siteTitle,
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(

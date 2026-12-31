@@ -63,9 +63,7 @@ class AlAdhanPrayerTimesProvider implements PrayerTimesProvider {
       );
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw PrayerTimesApiException(
-        'أعادت خدمة مواقيت الصلاة حالة HTTP ${response.statusCode}.',
-      );
+      throw PrayerTimesApiException('خدمة مواقيت الصلاة غير متاحة حاليًا.');
     }
 
     final Object? decoded;
@@ -73,7 +71,7 @@ class AlAdhanPrayerTimesProvider implements PrayerTimesProvider {
       decoded = jsonDecode(utf8.decode(response.bodyBytes));
     } on Object catch (error) {
       throw PrayerTimesDataException(
-        'استجابة خدمة مواقيت الصلاة ليست JSON صالحاً.',
+        'تعذّر قراءة مواقيت الصلاة.',
         cause: error,
       );
     }

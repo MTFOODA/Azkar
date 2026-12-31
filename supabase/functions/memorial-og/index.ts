@@ -58,9 +58,9 @@ Deno.serve(async (request) => {
   if (!page) return new Response("Page not found.", { status: 404 });
 
   const canonicalUrl = `${publicBaseUrl}/m/${encodeURIComponent(page.slug)}`;
-  const title = htmlEscape(page.title || page.deceased_name || "AZKAR");
+  const title = htmlEscape(page.title || page.deceased_name || "صدقة جارية");
   const description = htmlEscape(
-    page.description || page.dedication_message || page.title || "AZKAR",
+    page.description || page.dedication_message || page.title || "صدقة جارية",
   );
   const image = htmlEscape(`${publicBaseUrl}/icons/Icon-512.png`);
   const canonical = htmlEscape(canonicalUrl);
@@ -69,11 +69,11 @@ Deno.serve(async (request) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} | AZKAR</title>
+  <title>${title} | ذكر و صدقة</title>
   <meta name="description" content="${description}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${title} | AZKAR">
+  <meta property="og:title" content="${title} | ذكر و صدقة">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${image}">

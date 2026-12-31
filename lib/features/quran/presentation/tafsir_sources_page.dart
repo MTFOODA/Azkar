@@ -102,7 +102,7 @@ class _LinksState extends State<TafsirLinks> {
                 ),
               const SizedBox(height: 8),
               Text(
-                'المصدر • ${book == 'saadi' ? 'السعدي' : 'ابن كثير'} · Tafsir API',
+                'المصدر • ${book == 'saadi' ? 'السعدي' : 'ابن كثير'}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

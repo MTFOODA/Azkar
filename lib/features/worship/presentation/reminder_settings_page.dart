@@ -484,7 +484,7 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
                     TextButton.icon(
                       onPressed: () => context.push('/onboarding'),
                       icon: const Icon(Icons.info_outline),
-                      label: const Text('التعريف بتطبيق أذكار'),
+                      label: const Text('التعريف بتطبيق ذكر و صدقة'),
                     ),
                   ],
                 ),
@@ -942,7 +942,7 @@ class _NotificationPermissionPageState
             LocalNotificationRequest(
               accountId: userId,
               stableKey: 'notification-test:v1',
-              title: 'أذكار • اختبار الإشعارات',
+              title: 'ذكر و صدقة • اختبار الإشعارات',
               body: 'الإشعارات تعمل على جهازك.',
               scheduledAt: PrayerTimeZones.localDateTime(
                 DateTime.now().add(const Duration(seconds: 10)),

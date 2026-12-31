@@ -161,10 +161,10 @@ class CardStyle {
           'ارتفاع السطر يجب أن يكون بين $minLineHeight و $maxLineHeight.';
     }
     if (!HexColor.isValid(textColor)) {
-      errors['textColor'] = 'لون النص غير صحيح (#RRGGBB).';
+      errors['textColor'] = 'لون النص غير صحيح.';
     }
     if (!HexColor.isValid(backgroundColor)) {
-      errors['backgroundColor'] = 'لون الخلفية غير صحيح (#RRGGBB).';
+      errors['backgroundColor'] = 'لون الخلفية غير صحيح.';
     } else if (HexColor.isValid(textColor) &&
         !HexColor.meetsContrast(textColorValue, backgroundColorValue)) {
       errors['textColor'] =

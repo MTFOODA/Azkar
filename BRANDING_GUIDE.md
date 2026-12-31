@@ -1,10 +1,10 @@
-# AZKAR brand guide
+# ذكر و صدقة brand guide
 
 ## Identity
 
-AZKAR pairs a clean mihrab silhouette with a crescent and guiding star. The
+ذكر و صدقة pairs a clean mihrab silhouette with a crescent and guiding star. The
 arched frame represents a dedicated memorial space; the gold details signify
-remembrance, light, and ongoing charity. The mark is original AZKAR artwork
+remembrance, light, and ongoing charity. The mark is original ذكر و صدقة artwork
 created for this project and contains no third-party branding.
 
 | Color | Hex | Use |
@@ -16,7 +16,7 @@ created for this project and contains no third-party branding.
 
 Use the SVG wordmark for static design work. In Flutter, use
 `AzkarBrandMark` for the symbol or `AzkarBrandLockup` for the symbol and
-English/Arabic name. The widget selects an off-white mark on dark themes and
+Arabic name. The widget selects an off-white mark on dark themes and
 emerald on light themes while preserving the gold detail. Keep the mark
 undistorted, use the app-icon PNG only as a square launcher asset, and do not
 add text to launcher icons.
@@ -47,7 +47,7 @@ add text to launcher icons.
 Flutter uses `lib/core/design/azkar_brand.dart` for in-app branding. Native
 display names and launch assets are configured in the Android manifest and
 resources, iOS `Info.plist`/asset catalog/launch storyboard, and the web
-manifest/HTML metadata. The PWA theme and launch colors use the existing AZKAR
+manifest/HTML metadata. The PWA theme and launch colors use the existing ذكر و صدقة
 emerald and warm off-white palette.
 
 ## Regenerating raster assets

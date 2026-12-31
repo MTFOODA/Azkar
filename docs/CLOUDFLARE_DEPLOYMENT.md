@@ -1,4 +1,4 @@
-# AZKAR Cloudflare Workers Deployment
+# ذكر و صدقة Cloudflare Workers Deployment
 
 ## Selected architecture
 
@@ -29,7 +29,7 @@ JavaScript. The protected GitHub environment therefore supplies:
 | `AZKAR_SUPABASE_URL` secret | Existing production Supabase HTTPS URL |
 | `AZKAR_SUPABASE_PUBLISHABLE_KEY` secret | Supabase anon/publishable client key only |
 | `AZKAR_AUTH_SCHEMA_VERIFIED` workflow value | `true` in the approved production configuration after the recorded schema/RLS checks |
-| Android APK download URL | Published v1.1.2 release asset; update only after a newer APK is published |
+| Android APK download URL | Published v1.2.0 release asset; update only after a newer APK is published |
 | `CLOUDFLARE_API_TOKEN` secret | Least-privilege token for deploying the existing Worker |
 | `CLOUDFLARE_ACCOUNT_ID` secret | Account that owns the Worker |
 
@@ -40,7 +40,7 @@ the Supabase URL/key are valid and `AZKAR_AUTH_SCHEMA_VERIFIED` is an explicit
 boolean. The approved production workflow preserves its verified `true` value. Do not put a service-role
 key, database password, Cloudflare token, or other privileged secret in Flutter
 defines. The Web build is pinned to the published APK at
-`https://github.com/MTFOODA/Azkar/releases/download/v1.1.2/AZKAR-v1.1.2-android.apk`;
+`https://github.com/MTFOODA/Azkar/releases/download/v1.2.0/Dhikr-Sadaqa-v1.2.0-android.apk`;
 the build fails if a different or unpublished URL is configured.
 
 For a local release build, copy
@@ -103,7 +103,7 @@ The workflow is
 
 The workflow retains the production authentication setting approved on `main`.
 It deploys only `main` and waits for the existing production environment
-review. Its download link targets the already published v1.1.2 APK.
+review. Its download link targets the already published v1.2.0 APK.
 
 The workflow grants `GITHUB_TOKEN` read-only `contents` permission. It does not
 deploy preview branches. Pull requests run the validation job only. The production environment
