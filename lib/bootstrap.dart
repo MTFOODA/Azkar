@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -26,6 +29,20 @@ void _registerFontLicenses() {
 Future<void> start() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) usePathUrlStrategy();
+  // Only the standalone iOS preview accepts a locally packaged public client.
+  if (const bool.fromEnvironment('IOS_PREVIEW')) {
+    final config =
+        jsonDecode(await rootBundle.loadString('assets/preview.json')) as Map;
+    final key = config['SUPABASE_ANON_KEY'] as String?;
+    if (key != null &&
+        key.startsWith('sb_publishable_') &&
+        AppConfig.isSupabasePublishableKey(key)) {
+      AppConfig.supabaseAnonKey = key;
+      AppConfig.supabaseUrl = config['SUPABASE_URL'] as String;
+    } else if (kDebugMode && config.isEmpty) {
+      AppConfig.forceDemoMode = true;
+    }
+  }
 
   if (AppConfig.shouldBlockForMissingSupabase(
     demoModeExplicitlyEnabled: AppConfig.forceDemoMode,

@@ -1,0 +1,79 @@
+name: iPhone test packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios/preview-120]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [simulator, device]
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      BYPASS_PERMISSION_LOCATION_ALWAYS: '1'
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - name: Build and package
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flags=(--no-pub --dart-define=IOS_PREVIEW=true --dart-define=AZKAR_AUTH_SCHEMA_VERIFIED=true --dart-define=PUBLIC_BASE_URL=https://azkar-sadaqa.mtfooda.workers.dev)
+          if [[ "$TARGET" == simulator ]]; then
+            flutter build ios --simulator --debug "${flags[@]}"
+            dir=build/ios/iphonesimulator
+          else
+            flutter build ios --release --no-codesign "${flags[@]}"
+            dir=build/ios/iphoneos
+          fi
+          app="$dir/Runner.app"
+          test -x "$app/Runner"
+          test -x "$app/PlugIns/PrayerWidget.appex/PrayerWidget"
+          test -f "$app/Frameworks/App.framework/flutter_assets/assets/preview.json"
+          python3 tools/pack_ios_hadith.py --bundle "$app/Frameworks/App.framework/flutter_assets"
+          plutil -extract CFBundleSupportedPlatforms raw -expect array "$app/Info.plist" 2>/dev/null || true
+          file "$app/Runner"
+          xcrun vtool -show-build "$app/Runner"
+          if [[ "$TARGET" == simulator ]]; then
+            (cd "$dir" && zip -qyr "$GITHUB_WORKSPACE/simulator.zip" Runner.app)
+          else
+            mkdir Payload
+            ditto "$app" Payload/Runner.app
+            zip -qyr device.ipa Payload
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ matrix.target == 'simulator' && 'simulator.zip' || 'device.ipa' }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Install and run in Apple Simulator
+        if: matrix.target == 'simulator'
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for key,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if ".iOS-" in key for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$udid" com.azkar.azkar -AppleLanguages '(ar)' -AppleLocale ar_EG
+          sleep 24
+          xcrun simctl io "$udid" screenshot preview.png
+          xcrun simctl get_app_container "$udid" com.azkar.azkar
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: matrix.target == 'simulator'
+        with:
+          name: screenshot
+          path: preview.png
+          retention-days: 1

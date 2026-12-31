@@ -52,6 +52,7 @@ flutter:
   # lib/core/typography/arabic_font_loader.dart). Bundling all 10 families in the
   # `fonts:` section would force every visitor to download ~4.8 MB up front.
   assets:
+    - assets/preview.json
     - assets/branding/cairo-dawn.webp
     - assets/data/
     # Keep the offline collection compressed in the installed iOS bundle.

@@ -23,10 +23,10 @@ class AppConfig {
       'https://azkar-sadaqa.mtfooda.workers.dev';
 
   /// Supabase project URL, e.g. `https://abcdefgh.supabase.co`.
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static String supabaseUrl = const String.fromEnvironment('SUPABASE_URL');
 
   /// Supabase anon / publishable key (never the service-role key).
-  static const String supabaseAnonKey = String.fromEnvironment(
+  static String supabaseAnonKey = const String.fromEnvironment(
     'SUPABASE_ANON_KEY',
   );
 
@@ -66,7 +66,7 @@ class AppConfig {
       androidApkDownloadUriFor(androidApkUrl);
 
   /// Forces the offline demo backend even when Supabase credentials exist.
-  static const bool forceDemoMode = bool.fromEnvironment('AZKAR_DEMO_MODE');
+  static bool forceDemoMode = const bool.fromEnvironment('AZKAR_DEMO_MODE');
 
   /// Enables signup only after the deployed provisioning trigger and RLS have
   /// been verified against the intended Supabase project.
