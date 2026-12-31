@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/utils/arabic_text_utils.dart';
+import 'offline_text_stub.dart' if (dart.library.io) 'offline_text_io.dart';
 import '../domain/content_item.dart';
 import '../domain/content_type.dart';
 import '../../quran/domain/quran_dataset.dart';
@@ -138,6 +139,14 @@ class QuickContentLibrary {
   );
 
   static Future<List<QuickContentPreset>> _read(String path) async {
+    final book = path.split('/').last;
+    if (useCompressedTexts &&
+        (book == 'hadith.json' || book.startsWith('book_'))) {
+      final data = await rootBundle.load('assets/ios_hadith/$book.gz');
+      return List.unmodifiable(
+        await compute(_parsePacked, Uint8List.sublistView(data)),
+      );
+    }
     final source = await rootBundle.loadString(path);
     // Parse and build the search index away from the Android UI thread.
     if (kIsWeb) {
@@ -180,6 +189,9 @@ class QuickContentLibrary {
     ]);
   }
 }
+
+List<QuickContentPreset> _parsePacked(Uint8List bytes) =>
+    _parseQuickPresets(unpackText(bytes));
 
 QuickContentPreset _indexedPreset(Map item) {
   final preset = QuickContentPreset(Map<String, dynamic>.from(item));

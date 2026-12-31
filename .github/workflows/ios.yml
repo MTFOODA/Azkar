@@ -6,6 +6,8 @@ on:
     branches: ['release/**', main]
     paths:
       - 'ios/**'
+      - 'assets/**'
+      - 'tools/pack_ios_hadith.py'
       - 'lib/**'
       - 'packages/azkar_mobile/ios/**'
       - 'pubspec.*'
@@ -51,4 +53,5 @@ jobs:
             test -n "$version"
             test "$version" = "$(plutil -extract "$key" raw "$widget/Info.plist")"
           done
+          python3 tools/pack_ios_hadith.py --bundle "$app/Frameworks/App.framework/flutter_assets"
           du -sh "$app" "$widget" "$app/Frameworks/App.framework/flutter_assets"

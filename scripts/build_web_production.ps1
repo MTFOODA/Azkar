@@ -101,7 +101,7 @@ if ($problems.Count -gt 0) {
 }
 
 Set-Location $projectRoot
-Write-Output 'Building AZKAR Web release with validated production configuration (values redacted).'
+Write-Output 'Building Dhikr and Sadaqa Web release with validated production configuration (values redacted).'
 if (-not $config.AZKAR_AUTH_SCHEMA_VERIFIED) {
     Write-Output 'Registration remains gated; no provisioning verification is being asserted.'
 }

@@ -54,7 +54,30 @@ flutter:
   assets:
     - assets/branding/cairo-dawn.webp
     - assets/data/
-    - assets/data/quick_content_library/
+    # Keep the offline collection compressed in the installed iOS bundle.
+    - path: assets/ios_hadith/
+      platforms: [ios]
+    - assets/data/quick_content_library/azkar.json
+    - path: assets/data/quick_content_library/book_abudawud.json
+      platforms: [android, web, linux, macos, windows]
+    - path: assets/data/quick_content_library/book_bukhari.json
+      platforms: [android, web, linux, macos, windows]
+    - path: assets/data/quick_content_library/book_ibnmajah.json
+      platforms: [android, web, linux, macos, windows]
+    - path: assets/data/quick_content_library/book_muslim.json
+      platforms: [android, web, linux, macos, windows]
+    - path: assets/data/quick_content_library/book_nasai.json
+      platforms: [android, web, linux, macos, windows]
+    - path: assets/data/quick_content_library/book_tirmidhi.json
+      platforms: [android, web, linux, macos, windows]
+    - assets/data/quick_content_library/catalog_sources.json
+    - assets/data/quick_content_library/dua.json
+    - assets/data/quick_content_library/extra_azkar.json
+    - assets/data/quick_content_library/extra_dua.json
+    - assets/data/quick_content_library/extra_tasbeeh.json
+    - path: assets/data/quick_content_library/hadith.json
+      platforms: [android, web, linux, macos, windows]
+    - assets/data/quick_content_library/sources.json
     - assets/fonts/amiri/
     - assets/fonts/cairo/
     - assets/fonts/tajawal/
