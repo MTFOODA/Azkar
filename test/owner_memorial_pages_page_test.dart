@@ -480,7 +480,8 @@ void main() {
           .value,
       isNull,
     );
-    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(find.text('رسالة الإهداء (اختيارية)'), findsOneWidget);
 
     final createButton = find.widgetWithText(FilledButton, 'إنشاء مسودة');
     await tester.ensureVisible(createButton);

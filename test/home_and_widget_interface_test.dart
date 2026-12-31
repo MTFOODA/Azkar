@@ -113,7 +113,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('ويدجت الشاشة الرئيسية'), findsOneWidget);
-    expect(find.text('إضافة ويدجت الأذكار والإهداء'), findsOneWidget);
+    expect(find.text('إضافة ويدجت الصدقة الجارية'), findsOneWidget);
     expect(find.text('المحتوى الظاهر في الويدجت'), findsOneWidget);
     expect(find.byType(FilterChip), findsNWidgets(6));
     expect(find.byType(SwitchListTile), findsOneWidget);

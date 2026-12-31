@@ -1,6 +1,14 @@
 <resources>
-    <string name="remembrance_widget_name">أذكار • دعاء وإهداء</string>
-    <string name="remembrance_widget_description">أذكار وأدعية وإهداءات تتبدّل تلقائياً مع التمرير اليدوي</string>
-    <string name="prayer_widget_name">أذكار • مواقيت الصلاة</string>
+    <string name="remembrance_widget_name">صدقة جارية للمتوفى</string>
+    <string name="remembrance_widget_description">بطاقات الإهداء والدعاء للمتوفى</string>
+    <string name="prayer_widget_name">أذكار ومواقيت الصلاة</string>
     <string name="prayer_widget_description">مواقيت اليوم والصلاة القادمة حسب موقع الصلاة المحفوظ</string>
+    <string name="worship_widget_name">متابعة العبادة اليومية</string>
+    <string name="worship_widget_description">الصلاة والتسبيح والورد مع كل صلاة، والكهف يوم الجمعة</string>
+    <string name="adhkar_widget_name">أذكار اليوم</string>
+    <string name="adhkar_widget_description">أذكار الصباح والمساء وأدعية على مدار اليوم</string>
+    <string name="ramadan_widget_name">رمضان والإمساكية</string>
+    <string name="ramadan_widget_description">موعد الفجر والإمساك والمغرب والإفطار</string>
+    <string name="tasbeeh_widget_name">المسبحة الإلكترونية</string>
+    <string name="tasbeeh_widget_description">عداد ذكر سريع يتزامن مع عدادات التطبيق</string>
 </resources>

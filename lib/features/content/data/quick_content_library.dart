@@ -9,7 +9,8 @@ import '../domain/content_type.dart';
 import '../../quran/domain/quran_dataset.dart';
 
 class QuickContentPreset {
-  QuickContentPreset(this.data);
+  QuickContentPreset(Map<String, dynamic> values)
+    : data = Map.unmodifiable(values);
   final Map<String, dynamic> data;
   String get id => data['id'] as String;
   String get title => data['title'] as String;
@@ -19,11 +20,26 @@ class QuickContentPreset {
     (data['categories'] as List? ?? const ['مختارات أساسية'])
         .whereType<String>(),
   );
+  String get reference {
+    final grade = HadithAuthenticityX.fromId(data['authenticity'] as String?);
+    final number = data['number'];
+    return [
+      source,
+      if (type == ContentType.hadith && number != null) 'رقم $number',
+      if (type == ContentType.hadith && grade.isVerified) grade.labelAr,
+      if (type == ContentType.hadith && !grade.isVerified)
+        'دون حكم منفصل في الفهرس',
+    ].join(' • ');
+  }
+
   String get searchText =>
       '$title $source ${data['text'] ?? ''} ${data['narrator'] ?? ''} ${categories.join(' ')}';
   late final String normalizedSearchText = ArabicTextUtils.comparisonKey(
     searchText,
   );
+
+  bool get hadithBookEntry =>
+      QuickContentLibrary.hadithBooks.containsKey(id.split('-').first);
 
   ContentItem createDraft({QuranDataset? dataset}) {
     final surah = data['surah'] as int?;
@@ -53,6 +69,7 @@ class QuickContentPreset {
           : source,
       description:
           data['description'] as String? ??
+          (hadithBookEntry ? 'ترقيم النسخة الإلكترونية • Hadith API' : null) ??
           (data['excerpt'] == true
               ? 'مقتطف من الحديث؛ المرجع: ${data['url']}'
               : null),
@@ -70,6 +87,30 @@ class QuickContentPreset {
 }
 
 class QuickContentLibrary {
+  static const hadithBooks = {
+    'bukhari': 'صحيح البخاري',
+    'muslim': 'صحيح مسلم',
+    'abudawud': 'سنن أبي داود',
+    'tirmidhi': 'جامع الترمذي',
+    'nasai': 'سنن النسائي',
+    'ibnmajah': 'سنن ابن ماجه',
+  };
+
+  // Keep at most the currently selected edition in the picker.
+  static String? _edition;
+  static Future<List<QuickContentPreset>>? _currentBook;
+  static Future<List<QuickContentPreset>> book(String key) {
+    if (!hadithBooks.containsKey(key)) throw ArgumentError.value(key);
+    if (key == _edition && _currentBook != null) return _currentBook!;
+    _edition = key;
+    return _currentBook =
+        _read('assets/data/quick_content_library/book_$key.json')
+            .catchError((Object e, StackTrace trace) {
+              if (_edition == key) _currentBook = null;
+              Error.throwWithStackTrace(e, trace);
+            });
+  }
+
   static const supportedTypes = {
     ContentType.azkar,
     ContentType.tasbeeh,
@@ -99,7 +140,20 @@ class QuickContentLibrary {
   static Future<List<QuickContentPreset>> _read(String path) async {
     final source = await rootBundle.loadString(path);
     // Parse and build the search index away from the Android UI thread.
-    return compute(_parseQuickPresets, source);
+    if (kIsWeb) {
+      final rows = (jsonDecode(source) as Map)['items'] as List;
+      final results = <QuickContentPreset>[];
+      var slice = Stopwatch()..start();
+      for (final row in rows) {
+        results.add(_indexedPreset(row as Map));
+        if (slice.elapsedMilliseconds >= 10) {
+          await Future<void>.delayed(Duration.zero);
+          slice.reset();
+        }
+      }
+      return List.unmodifiable(results);
+    }
+    return List.unmodifiable(await compute(_parseQuickPresets, source));
   }
 
   static Future<List<QuickContentPreset>> _loadType(ContentType type) async {
@@ -114,24 +168,33 @@ class QuickContentLibrary {
     };
     return List.unmodifiable([
       ...base.where((preset) => preset.type == type),
+      if (const {
+        ContentType.dua,
+        ContentType.azkar,
+        ContentType.tasbeeh,
+      }.contains(type))
+        ...await _read(
+          'assets/data/quick_content_library/extra_${type.id}.json',
+        ),
       ...extra.where((preset) => preset.type == type),
     ]);
   }
 }
 
+QuickContentPreset _indexedPreset(Map item) {
+  final preset = QuickContentPreset(Map<String, dynamic>.from(item));
+  if (preset.normalizedSearchText.isEmpty) {
+    throw const FormatException(
+      'A quick-content preset has no searchable text.',
+    );
+  }
+  return preset;
+}
+
 List<QuickContentPreset> _parseQuickPresets(String source) {
   final document = jsonDecode(source) as Map;
   return (document['items'] as List)
-      .map((item) {
-        final preset = QuickContentPreset(
-          Map<String, dynamic>.from(item as Map),
-        );
-        if (preset.normalizedSearchText.isEmpty) {
-          throw const FormatException(
-            'A quick-content preset has no searchable text.',
-          );
-        }
-        return preset;
-      })
+      .cast<Map>()
+      .map(_indexedPreset)
       .toList(growable: false);
 }

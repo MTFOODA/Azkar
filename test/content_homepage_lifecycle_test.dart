@@ -1,3 +1,4 @@
+import 'package:azkar/features/content/data/quick_content_library.dart';
 import 'package:azkar/core/utils/app_exception.dart';
 import 'package:azkar/core/design/theme_settings.dart';
 import 'package:azkar/features/content/data/content_homepage_lifecycle.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'new published content of every type gets one homepage reference',
     () async {
@@ -118,12 +120,9 @@ void main() {
     );
     await homepage.fetchEntries();
     final item = await content.save(
-      const ContentItem(
-        id: '',
-        type: ContentType.tasbeeh,
-        title: 'Published',
-        isPublished: true,
-      ),
+      (await QuickContentLibrary.forType(ContentType.tasbeeh)).first
+          .createDraft()
+          .copyWith(isPublished: true),
     );
 
     final results = await Future.wait([
@@ -146,12 +145,9 @@ void main() {
         themeProvider: () => ThemeSettings.defaults,
       );
       await content.save(
-        const ContentItem(
-          id: '',
-          type: ContentType.tasbeeh,
-          title: 'Historical content',
-          isPublished: true,
-        ),
+        (await QuickContentLibrary.forType(ContentType.tasbeeh)).first
+            .createDraft()
+            .copyWith(isPublished: true),
       );
       final homepage = LocalHomepageRepository(
         pageId: 'page-a',

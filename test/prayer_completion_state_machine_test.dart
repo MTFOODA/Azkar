@@ -62,7 +62,7 @@ void main() {
   );
 
   test(
-    'snooze schedules one final reminder at first reminder +20m only',
+    'snooze schedules one final reminder ten minutes after the response',
     () async {
       final fixture = await _Fixture.create();
       addTearDown(fixture.close);
@@ -71,6 +71,7 @@ void main() {
       expect(state.pendingReminderOrdinal, isNull);
       expect(state.reminderTime(2).isAfter(fixture.clock), isTrue);
 
+      fixture.clock = state.prayerTime.add(const Duration(minutes: 42));
       final firstSnooze = await fixture.machine.handleAction(
         userId: 'account-a',
         occurrenceId: state.identity.id,
@@ -88,7 +89,7 @@ void main() {
       expect(duplicateSnooze.state.scheduledReminderCount, 2);
       expect(
         fixture.scheduler.schedules[finalKey]?.scheduledAt,
-        state.prayerTime.add(const Duration(minutes: 30)),
+        fixture.clock.add(const Duration(minutes: 10)),
       );
       expect(fixture.scheduler.schedules, hasLength(2));
     },
@@ -526,7 +527,7 @@ void main() {
     },
   );
 
-  test('time adjustment updates an already scheduled final reminder', () async {
+  test('time adjustment preserves the button-relative retry', () async {
     final fixture = await _Fixture.create();
     addTearDown(fixture.close);
     final first = await fixture.schedule();
@@ -545,8 +546,8 @@ void main() {
 
     final finalKey = fixture.machine.stableReminderKey(first.identity.id, 2);
     expect(
-      fixture.scheduler.schedules[finalKey]?.scheduledAt,
-      adjustment.add(const Duration(minutes: 30)),
+      fixture.scheduler.schedules[finalKey]?.scheduledAt.toUtc(),
+      fixture.clock.toUtc().add(const Duration(minutes: 10)),
     );
     expect(fixture.scheduler.schedules, hasLength(2));
   });

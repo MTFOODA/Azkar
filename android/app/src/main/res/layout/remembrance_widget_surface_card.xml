@@ -9,16 +9,14 @@
             android:scaleType="fitCenter" android:visibility="gone" />
         <LinearLayout android:id="@+id/remembrance_text_fallback" android:layout_width="match_parent" android:layout_height="match_parent"
             android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/remembrance_card_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            <TextView android:id="@+id/remembrance_card_title" android:fontFamily="@font/widget_plex_bold" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:maxLines="3" android:ellipsize="end" android:gravity="center"
                 android:includeFontPadding="false" android:textColor="#F3F4F6" android:textSize="16sp" />
-            <TextView android:id="@+id/remembrance_deceased_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            <TextView android:id="@+id/remembrance_deceased_name" android:fontFamily="@font/aref_ruqaa_bold" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:gravity="center" android:maxLines="2" android:ellipsize="end"
                 android:visibility="gone" android:textColor="#F3F4F6" android:textSize="24sp" />
-            <TextView android:id="@+id/remembrance_card_text" android:layout_width="match_parent" android:layout_height="0dp"
-                android:layout_weight="1" android:gravity="center" android:textColor="#F3F4F6" android:textSize="18sp"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="20sp"
-                android:autoSizeStepGranularity="1sp" />
+            <TextView android:id="@+id/remembrance_card_text" android:fontFamily="@font/widget_plex_medium" android:includeFontPadding="false" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:gravity="center" android:textColor="#F3F4F6" android:textSize="18sp" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

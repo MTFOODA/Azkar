@@ -21,7 +21,16 @@ class TasbeehEventNotificationConsumer {
   final String? Function() currentUserIdProvider;
   final DateTime Function() _clock;
 
-  Future<void> handle(PrayerCompletionTasbeehEvent event) async {
+  // Resume and the live completion stream can drain the same outbox at once.
+  Future<void> _tail = Future.value();
+
+  Future<void> handle(PrayerCompletionTasbeehEvent event) {
+    final task = _tail.then((_) => _schedule(event));
+    _tail = task.catchError((Object _) {});
+    return task;
+  }
+
+  Future<void> _schedule(PrayerCompletionTasbeehEvent event) async {
     if (currentUserIdProvider()?.trim() != event.userId) {
       throw StateError('The active account cannot consume this Tasbeeh event.');
     }
@@ -42,18 +51,34 @@ class TasbeehEventNotificationConsumer {
       event.occurredAt,
       zone,
     ).add(Duration(minutes: preferences.postPrayerDelayMinutes));
+    // Importing older launcher completions must not replay a backlog of alerts.
+    if (now.difference(intended) > const Duration(minutes: 10)) return;
     final candidate = intended.isAfter(now)
         ? intended
         : now.add(const Duration(minutes: 1));
     final scheduledAt = ReminderQuietHours.defer(candidate, preferences);
     if (scheduledAt == null) return;
+    final day = eventDate.toIso8601String().substring(0, 10);
+    final prefix = 'post-prayer-tasbeeh:v1:$day:';
+    final due = scheduledAt.millisecondsSinceEpoch;
+    final existing = await notifications.registeredSchedules(event.userId);
+    for (final key in existing.keys.where((key) => key.startsWith(prefix))) {
+      final suffix = key.substring(prefix.length);
+      if (suffix == event.id || suffix.startsWith('${event.prayer.id}:')) {
+        return;
+      }
+      // Different prayers imported together or deferred to the same quiet-hours
+      // boundary need only one identical reminder.
+      final previous = int.tryParse(suffix.split(':').last);
+      if (previous != null &&
+          (previous - due).abs() < Duration.millisecondsPerMinute) {
+        return;
+      }
+    }
     await notifications.scheduleIfAbsent(
       LocalNotificationRequest(
         accountId: event.userId,
-        stableKey:
-            'post-prayer-tasbeeh:v1:${event.localDate.year.toString().padLeft(4, '0')}-'
-            '${event.localDate.month.toString().padLeft(2, '0')}-'
-            '${event.localDate.day.toString().padLeft(2, '0')}:${event.id}',
+        stableKey: '$prefix${event.prayer.id}:$due',
         title: 'تسبيح ما بعد الصلاة',
         body: 'حان وقت أذكار ما بعد الصلاة.',
         scheduledAt: scheduledAt,

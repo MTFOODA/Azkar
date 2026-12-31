@@ -1,3 +1,4 @@
+import 'package:azkar/features/content/data/quick_content_library.dart';
 import 'package:azkar/core/design/app_theme.dart';
 import 'package:azkar/core/design/theme_repository.dart';
 import 'package:azkar/core/design/theme_settings.dart';
@@ -16,6 +17,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+Future<void> pickTasbeeh(WidgetTester tester) async {
+  expect(
+    find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == 'نص التسبيح',
+    ),
+    findsNothing,
+  );
+  await tester.runAsync(() => QuickContentLibrary.load());
+  final open = find.byKey(const ValueKey('quick-content-picker'));
+  await tester.ensureVisible(open);
+  await tester.tap(open);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(const ValueKey('quick-preset-tasbeeh-tasbeeh-tasbih')),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('content back returns to page dashboard and can reopen it', (
@@ -52,6 +71,8 @@ void main() {
       await tester.tap(find.text('إضافة'));
       await tester.pumpAndSettle();
       expect(harness.path, '/dashboard/pages/page-a/content/${type.id}/new');
+      await tester.ensureVisible(find.text('إلغاء'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('إلغاء'));
       await tester.pumpAndSettle();
       expect(harness.path, '/dashboard/pages/page-a/content/${type.id}');
@@ -75,15 +96,17 @@ void main() {
       await harness.mount(tester);
       harness.router.go('/dashboard/pages/page-a/content/tasbeeh/new');
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'مسودة للتجربة');
+      await pickTasbeeh(tester);
       await tester.pump();
+      await tester.ensureVisible(find.text('إلغاء'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('إلغاء'));
       await tester.pumpAndSettle();
       expect(find.text('مغادرة الصفحة؟'), findsOneWidget);
       await tester.tap(find.text('متابعة التعديل'));
       await tester.pumpAndSettle();
       expect(harness.path, '/dashboard/pages/page-a/content/tasbeeh/new');
-      expect(find.text('مسودة للتجربة'), findsWidgets);
+      expect(find.text('سبحان الله'), findsWidgets);
       await tester.tap(find.byKey(const ValueKey('owner-shell-menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('الأذكار').last);
@@ -107,10 +130,7 @@ void main() {
       await harness.mount(tester);
       harness.router.go('/dashboard/pages/page-a/content/tasbeeh/new');
       await tester.pumpAndSettle();
-      final body = find.byWidgetPredicate(
-        (w) => w is TextField && w.decoration?.labelText == 'نص التسبيح',
-      );
-      await tester.enterText(body, 'سبحان الله');
+      await pickTasbeeh(tester);
       final save = find.text('حفظ كمسودة');
       await tester.ensureVisible(save);
       await tester.tap(save);

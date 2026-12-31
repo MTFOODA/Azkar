@@ -1,0 +1,39 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/feature_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+    <ImageView android:id="@+id/feature_background" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/feature_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <ImageView android:id="@+id/feature_widget_title" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:scaleType="centerInside"/>
+        <ImageView android:id="@+id/worship_progress" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+        <LinearLayout android:layoutDirection="ltr" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="20">
+            <ImageView android:id="@+id/goal_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+        <LinearLayout android:layoutDirection="ltr" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="20">
+            <ImageView android:id="@+id/goal_isha_tasbeeh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_maghrib_tasbeeh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_asr_tasbeeh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_dhuhr_tasbeeh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_fajr_tasbeeh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+        <LinearLayout android:layoutDirection="ltr" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="20">
+            <ImageView android:id="@+id/goal_isha_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_maghrib_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_asr_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_dhuhr_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_fajr_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+        <LinearLayout android:layoutDirection="ltr" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="20">
+            <ImageView android:id="@+id/goal_evening_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_kahf_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/goal_morning_quran" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

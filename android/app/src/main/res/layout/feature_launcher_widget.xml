@@ -1,0 +1,46 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/feature_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+    <ImageView android:id="@+id/feature_background" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/feature_content"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:layoutDirection="rtl">
+
+    <ImageView android:id="@+id/feature_widget_title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="0dp"
+        android:adjustViewBounds="true" android:scaleType="centerInside" />
+    <ImageView android:id="@+id/feature_widget_primary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:adjustViewBounds="true" android:scaleType="centerInside" />
+    <ImageView android:id="@+id/feature_widget_secondary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:adjustViewBounds="true" android:scaleType="centerInside" />
+    <ProgressBar
+        android:id="@+id/feature_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="5dp"
+        android:layout_marginTop="7dp"
+        android:indeterminate="false"
+        android:progressDrawable="@drawable/azkar_widget_progress"
+        android:visibility="gone" />
+    <Chronometer
+        android:id="@+id/feature_countdown" android:fontFamily="@font/widget_plex_bold" android:includeFontPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+</LinearLayout>
+</FrameLayout>

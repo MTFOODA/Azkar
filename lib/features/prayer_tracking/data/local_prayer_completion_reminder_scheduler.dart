@@ -22,13 +22,18 @@ class LocalPrayerCompletionReminderScheduler
     await _notifications.schedule(
       LocalNotificationRequest(
         accountId: userId,
+        prayerId: prayer.id,
+        prayerTime: ordinal == 1
+            ? scheduledAt.subtract(PrayerCompletionState.firstReminderDelay)
+            : null,
         stableKey: stableKey,
         title: title,
         body: 'هل صليت ${_prayerName(prayer)}؟',
         scheduledAt: scheduledAt,
         actions: <NotificationActionDefinition>[
           NotificationActionDefinition(id: 'mark_complete', title: 'صليت'),
-          NotificationActionDefinition(id: 'snooze', title: 'لسه مصليتش'),
+          if (ordinal == 1)
+            NotificationActionDefinition(id: 'snooze', title: 'لسه'),
         ],
         hideContentOnLockScreen: true,
       ),

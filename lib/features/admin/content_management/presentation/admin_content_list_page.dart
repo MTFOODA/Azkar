@@ -1,3 +1,4 @@
+import 'package:azkar/core/utils/user_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -155,6 +156,7 @@ class _AdminContentListPageState extends ConsumerState<AdminContentListPage> {
             ),
             const SizedBox(height: AppPalette.spaceMd),
             TextField(
+              inputFormatters: UserInput.searchFormatters,
               decoration: const InputDecoration(
                 labelText: 'بحث في المحتوى',
                 prefixIcon: Icon(Icons.search),

@@ -15,9 +15,9 @@
                 android:layoutDirection="ltr" />
         </FrameLayout>
     </FrameLayout>
-    <TextView android:id="@+id/remembrance_empty"
+    <TextView android:id="@+id/remembrance_empty" android:fontFamily="@font/widget_plex_bold"
         android:layout_width="match_parent" android:layout_height="match_parent"
         android:padding="20dp" android:gravity="center"
-        android:text="اختر النصوص من إعدادات ويدجت الأذكار"
+        android:text="أنشئ موقع صدقة جارية وانشره لعرض الإهداء"
         android:textSize="16sp" android:textColor="#F3F4F6" />
 </FrameLayout>

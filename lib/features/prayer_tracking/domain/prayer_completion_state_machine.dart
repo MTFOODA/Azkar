@@ -163,6 +163,7 @@ class PrayerCompletionState {
     required this.scheduledReminderCount,
     this.pendingReminderOrdinal,
     this.completedAt,
+    this.retryAtUtc,
     this.tasbeehEventId,
   }) {
     final zonedPrayerTime = timezone.TZDateTime.from(
@@ -195,6 +196,7 @@ class PrayerCompletionState {
   final int scheduledReminderCount;
   final int? pendingReminderOrdinal;
   final DateTime? completedAt;
+  final DateTime? retryAtUtc;
   final String? tasbeehEventId;
 
   factory PrayerCompletionState.unscheduled({
@@ -223,7 +225,9 @@ class PrayerCompletionState {
         ? firstReminderDelay
         : firstReminderDelay + finalReminderDelay;
     return timezone.TZDateTime.from(
-      prayerTimeUtc.add(delay),
+      ordinal == 2 && retryAtUtc != null
+          ? retryAtUtc!
+          : prayerTimeUtc.add(delay),
       PrayerTimeZones.location(identity.timezoneId),
     );
   }
@@ -235,6 +239,7 @@ class PrayerCompletionState {
     int? pendingReminderOrdinal,
     bool clearPendingReminder = false,
     DateTime? completedAt,
+    DateTime? retryAtUtc,
     bool clearCompletedAt = false,
     String? tasbeehEventId,
   }) => PrayerCompletionState(
@@ -246,6 +251,7 @@ class PrayerCompletionState {
     pendingReminderOrdinal: clearPendingReminder
         ? null
         : pendingReminderOrdinal ?? this.pendingReminderOrdinal,
+    retryAtUtc: retryAtUtc ?? this.retryAtUtc,
     completedAt: clearCompletedAt ? null : completedAt ?? this.completedAt,
     tasbeehEventId: tasbeehEventId ?? this.tasbeehEventId,
   );
@@ -256,6 +262,7 @@ class PrayerCompletionState {
     'status': status.name,
     'scheduled_reminder_count': scheduledReminderCount,
     'pending_reminder_ordinal': pendingReminderOrdinal,
+    if (retryAtUtc != null) 'retry_at': retryAtUtc!.toUtc().toIso8601String(),
     'completed_at': completedAt?.toUtc().toIso8601String(),
     'tasbeeh_event_id': tasbeehEventId,
   };
@@ -291,6 +298,7 @@ class PrayerCompletionState {
       status: status,
       scheduledReminderCount: count,
       pendingReminderOrdinal: pending as int?,
+      retryAtUtc: DateTime.tryParse('${json['retry_at']}')?.toUtc(),
       completedAt: completedAt?.toUtc(),
       tasbeehEventId: eventId as String?,
     );
@@ -556,6 +564,7 @@ class PrayerCompletionStateMachine {
           return updated.copyWith(pendingReminderOrdinal: 1);
         }
         final canRescheduleFirst =
+            updated.retryAtUtc == null &&
             updated.scheduledReminderCount == 1 &&
             current.reminderTime(1).isAfter(_clock()) &&
             updated.reminderTime(1).isAfter(_clock());
@@ -607,6 +616,7 @@ class PrayerCompletionStateMachine {
     required TrackedPrayer prayer,
     required timezone.TZDateTime prayerTime,
     required bool completed,
+    DateTime? completedAt,
   }) async {
     _validateUser(userId);
     final identity = PrayerOccurrenceIdentity.forPrayerTime(
@@ -624,7 +634,7 @@ class PrayerCompletionStateMachine {
               identity: identity,
               prayerTime: prayerTime,
             );
-        if (completed) return _completeState(state);
+        if (completed) return _completeState(state, completedAt);
         if (state.status != PrayerCompletionStatus.completed) return state;
         return state.copyWith(
           status: state.scheduledReminderCount > 0
@@ -657,6 +667,87 @@ class PrayerCompletionStateMachine {
     return PrayerCompletionTransition(
       state: finalState ?? transaction.current,
       tasbeehEvent: event,
+    );
+  }
+
+  // Adhan alerts and background follow-ups can precede a foreground occurrence.
+  Future<void> importScheduledRetry({
+    required String userId,
+    required TrackedPrayer prayer,
+    required timezone.TZDateTime prayerTime,
+    required DateTime pressedAt,
+  }) async {
+    _validateUser(userId);
+    final identity = PrayerOccurrenceIdentity.forPrayerTime(
+      userId: userId,
+      prayer: prayer,
+      prayerTime: prayerTime,
+    );
+    await _store.transact(
+      userId: userId,
+      identity: identity,
+      transition: (current) {
+        final state =
+            current ??
+            PrayerCompletionState.unscheduled(
+              identity: identity,
+              prayerTime: prayerTime,
+            );
+        if (state.status == PrayerCompletionStatus.completed ||
+            state.retryAtUtc != null) {
+          return state;
+        }
+        return state.copyWith(
+          scheduledReminderCount: 2,
+          clearPendingReminder: true,
+          status: PrayerCompletionStatus.notYetPrayed,
+          retryAtUtc: pressedAt.toUtc().add(const Duration(minutes: 10)),
+        );
+      },
+    );
+  }
+
+  Future<PrayerCompletionTransition> handleTimedAction({
+    required String userId,
+    required TrackedPrayer prayer,
+    required timezone.TZDateTime prayerTime,
+    required PrayerCompletionAction action,
+  }) async {
+    _validateUser(userId);
+    final identity = PrayerOccurrenceIdentity.forPrayerTime(
+      userId: userId,
+      prayer: prayer,
+      prayerTime: prayerTime,
+    );
+    await _store.transact(
+      userId: userId,
+      identity: identity,
+      transition: (current) {
+        final state =
+            current ??
+            PrayerCompletionState.unscheduled(
+              identity: identity,
+              prayerTime: prayerTime,
+            );
+        if (state.scheduledReminderCount > 0 ||
+            state.status == PrayerCompletionStatus.completed) {
+          return state;
+        }
+        return state.copyWith(
+          scheduledReminderCount: 1,
+          clearPendingReminder: true,
+          status: PrayerCompletionStatus.reminderSent,
+        );
+      },
+    );
+    await _scheduler.cancel(
+      userId: userId,
+      stableKey: stableReminderKey(identity.id, 1),
+    );
+    return handleAction(
+      userId: userId,
+      occurrenceId: identity.id,
+      action: action,
     );
   }
 
@@ -700,9 +791,12 @@ class PrayerCompletionStateMachine {
         final canScheduleFinal =
             state.scheduledReminderCount == 1 &&
             state.pendingReminderOrdinal == null &&
-            state.reminderTime(2).isAfter(_clock());
+            state.retryAtUtc == null;
         return state.copyWith(
           status: PrayerCompletionStatus.notYetPrayed,
+          retryAtUtc: canScheduleFinal
+              ? _clock().toUtc().add(const Duration(minutes: 10))
+              : null,
           pendingReminderOrdinal: canScheduleFinal ? 2 : null,
         );
       },
@@ -843,9 +937,15 @@ class PrayerCompletionStateMachine {
     return state;
   }
 
-  PrayerCompletionState _completeState(PrayerCompletionState state) {
+  PrayerCompletionState _completeState(
+    PrayerCompletionState state, [
+    DateTime? pressed,
+  ]) {
     if (state.status == PrayerCompletionStatus.completed) return state;
-    final completedAt = _clock().toUtc();
+    final now = _clock().toUtc();
+    final completedAt = pressed != null && pressed.isBefore(now)
+        ? pressed.toUtc()
+        : now;
     return state.copyWith(
       status: PrayerCompletionStatus.completed,
       completedAt: completedAt,

@@ -1,9 +1,12 @@
+import '../../home/presentation/home_daily_worship_section.dart';
+import '../../../core/design/companion.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:timezone/timezone.dart' as timezone;
 
 import '../../../core/design/app_palette.dart';
@@ -17,9 +20,37 @@ import '../../prayer_times/domain/prayer_time_errors.dart';
 import '../../prayer_times/domain/prayer_time_models.dart';
 import '../../prayer_tracking/domain/prayer_completion_state_machine.dart';
 import '../../reminders/domain/reminder_preferences.dart';
+import 'daily_worship_summary_card.dart';
+
+class HomeHijri extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void update(PrayerHijriDate? date) {
+    const months = [
+      'محرم',
+      'صفر',
+      'ربيع الأول',
+      'ربيع الآخر',
+      'جمادى الأولى',
+      'جمادى الآخرة',
+      'رجب',
+      'شعبان',
+      'رمضان',
+      'شوال',
+      'ذو القعدة',
+      'ذو الحجة',
+    ];
+    state = date == null
+        ? null
+        : '${date.day} ${months[date.month - 1]} ${date.year} هـ';
+  }
+}
+
+final homeHijriProvider = NotifierProvider<HomeHijri, String?>(HomeHijri.new);
 
 class PrayerDashboardPage extends ConsumerStatefulWidget {
-  const PrayerDashboardPage({super.key});
+  const PrayerDashboardPage({super.key, this.embedded = false});
+  final bool embedded;
 
   @override
   ConsumerState<PrayerDashboardPage> createState() =>
@@ -32,6 +63,7 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
   Object? _error;
   bool _loading = true;
   bool _fetching = false;
+  bool _reloadAfterFetch = false;
   Timer? _clockTimer;
 
   @override
@@ -81,29 +113,18 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
   }
 
   Future<void> _refreshForLocation() async {
-    final user = ref.read(accountSessionProvider)?.id;
-    if (user != null) {
-      try {
-        await ref.read(automaticPrayerLocationServiceProvider).refresh(user);
-      } on Object catch (error) {
-        AppLogger.warning('Prayer location refresh is unavailable.', error);
-      }
+    final user = ref.read(localUserIdProvider);
+    try {
+      await ref.read(automaticPrayerLocationServiceProvider).refresh(user);
+    } on Object catch (error) {
+      AppLogger.warning('Prayer location refresh is unavailable.', error);
     }
     if (mounted) await _load();
   }
 
   Future<void> _load() async {
     if (!mounted || _fetching) return;
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null) {
-      if (mounted) {
-        setState(() {
-          _data = null;
-          _loading = false;
-        });
-      }
-      return;
-    }
+    final userId = ref.read(localUserIdProvider);
     _fetching = true;
     setState(() {
       _loading = true;
@@ -120,6 +141,9 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
           .resolve(userId: userId, preferences: settings);
       if (location == null) {
         if (mounted) {
+          if (widget.embedded) {
+            ref.read(homeHijriProvider.notifier).update(null);
+          }
           setState(() {
             _data = null;
             _loading = false;
@@ -166,6 +190,9 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
           .read(prayerCompletionStateMachineProvider)
           .statesForDay(userId: userId, prayerDay: today);
       if (!mounted) return;
+      if (widget.embedded) {
+        ref.read(homeHijriProvider.notifier).update(today.hijri);
+      }
       setState(() {
         _data = _PrayerDashboardData(
           userId: userId,
@@ -188,12 +215,19 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
       });
     } finally {
       _fetching = false;
+      if (_reloadAfterFetch && mounted) {
+        _reloadAfterFetch = false;
+        unawaited(_load());
+      }
     }
   }
 
   Future<void> _openSettings(String route) async {
     await context.push<void>(route);
-    if (mounted) await _load();
+    if (mounted) {
+      ref.invalidate(worshipRefreshProvider);
+      await _load();
+    }
   }
 
   _PrayerTime? _upcomingPrayer(PrayerDay day, timezone.TZDateTime now) {
@@ -231,6 +265,8 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
       await ref
           .read(tasbeehOutboxCoordinatorProvider)
           .reconcilePending(data.userId);
+      if (!mounted) return;
+      ref.invalidate(worshipRefreshProvider);
       await _load();
     } on Object catch (error, stackTrace) {
       AppLogger.warning('Updating prayer completion failed', error, stackTrace);
@@ -248,6 +284,8 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
             prayerTime: data.today.timeFor(prayer.prayerTimeName),
             completed: false,
           );
+      if (!mounted) return;
+      ref.invalidate(worshipRefreshProvider);
       await _load();
     } on Object catch (error, stackTrace) {
       AppLogger.warning(
@@ -284,8 +322,251 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// عرض مضغوط على الرئيسية يستخدم محرك الإتمام والتراجع نفسه.
+  Widget _homePrayer(BuildContext context) {
+    final data = _data;
+    final c = Theme.of(context).colorScheme;
+    final next = data?.nextPrayer;
+    return Panel(
+      padding: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: CircleAvatar(
+              backgroundColor: c.primaryContainer,
+              child: Icon(Icons.wb_sunny_outlined, color: c.primary),
+            ),
+            title: const Text('مواقيت الصلاة'),
+            subtitle: Text(
+              data?.location.label ??
+                  (_loading
+                      ? 'جارٍ تحميل المواقيت…'
+                      : 'حدّد موقعك لعرض مواقيت اليوم'),
+            ),
+            trailing: data == null
+                ? null
+                : IconButton(
+                    tooltip: 'الموقع والتوقيت',
+                    icon: const Icon(Icons.tune),
+                    onPressed: () => _openSettings('/worship/location'),
+                  ),
+            onTap: () => _openSettings('/worship'),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (next != null)
+                StreamBuilder<int>(
+                  stream: Stream<int>.periodic(
+                    const Duration(seconds: 1),
+                    (t) => t,
+                  ),
+                  builder: (context, _) {
+                    final d = next.time.difference(DateTime.now());
+                    String pair(int v) => v.toString().padLeft(2, '0');
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.secondaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        d.isNegative
+                            ? 'حان وقت ${_prayerArabic(next.prayer)}'
+                            : 'متبقي على ${_prayerArabic(next.prayer)}  ${pair(d.inHours)}:${pair(d.inMinutes % 60)}:${pair(d.inSeconds % 60)}',
+                        style: TextStyle(
+                          color: c.onSecondaryContainer,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              if (!_loading && data == null)
+                TextButton(
+                  onPressed: _error != null
+                      ? _load
+                      : () => _openSettings('/worship/location'),
+                  child: Text(
+                    _error == null ? 'إعدادات الموقع' : 'إعادة المحاولة',
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (data != null)
+            LayoutBuilder(
+              builder: (context, box) {
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                final compact =
+                    box.maxWidth < 570 && box.maxWidth >= 210 && scale <= 1.6;
+                final width = box.maxWidth >= 570 || compact
+                    ? (box.maxWidth - (compact ? 17 : 33)) / 5
+                    : box.maxWidth;
+                final current =
+                    data.states
+                        .where(
+                          (state) => !state.prayerTime.isAfter(DateTime.now()),
+                        )
+                        .lastOrNull
+                        ?.identity
+                        .prayer ??
+                    TrackedPrayer.isha;
+                return Wrap(
+                  textDirection: TextDirection.rtl,
+                  spacing: compact ? 4 : 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final state in data.states)
+                      Builder(
+                        builder: (context) {
+                          final prayer = state.identity.prayer;
+                          final selected = next?.prayer == prayer;
+                          final active = current == prayer;
+                          final fg = selected
+                              ? c.onPrimary
+                              : active
+                              ? c.onSecondaryContainer
+                              : c.onSurface;
+                          final done =
+                              state.status == PrayerCompletionStatus.completed;
+                          return SizedBox(
+                            width: width,
+                            child: Material(
+                              animationDuration: Companion.motion(
+                                context,
+                                Companion.micro,
+                              ),
+                              color: selected
+                                  ? c.primary
+                                  : active
+                                  ? c.secondaryContainer
+                                  : Theme.of(context).scaffoldBackgroundColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                                side: BorderSide(
+                                  color: selected
+                                      ? c.primary
+                                      : active
+                                      ? c.secondary
+                                      : c.outline,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () async {
+                                  if (done) {
+                                    await _correct(data, prayer);
+                                  } else {
+                                    await _complete(data, prayer);
+                                  }
+                                },
+                                child: Stack(
+                                  children: [
+                                    if (!compact)
+                                      Positioned(
+                                        left: 9,
+                                        top: 10,
+                                        child: Icon(
+                                          done
+                                              ? Icons.check_circle
+                                              : Icons.circle_outlined,
+                                          size: 19,
+                                          color: fg.withValues(alpha: .65),
+                                        ),
+                                      ),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 13,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          if (compact)
+                                            Icon(
+                                              done
+                                                  ? Icons.check_circle
+                                                  : Icons.circle_outlined,
+                                              size: 15,
+                                              color: fg,
+                                            )
+                                          else
+                                            Icon(
+                                              [
+                                                Icons.wb_twilight,
+                                                Icons.wb_sunny_outlined,
+                                                Icons.wb_cloudy_outlined,
+                                                Icons.wb_twilight_outlined,
+                                                Icons.dark_mode_outlined,
+                                              ][prayer.index],
+                                              size: 20,
+                                              color: fg,
+                                            ),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              _prayerArabic(prayer),
+                                              style: TextStyle(
+                                                color: fg,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              Companion.digits(
+                                                (compact
+                                                        ? DateFormat.Hm('ar')
+                                                        : DateFormat.jm('ar'))
+                                                    .format(
+                                                      data.today.timeFor(
+                                                        prayer.prayerTimeName,
+                                                      ),
+                                                    ),
+                                              ),
+                                              style: TextStyle(
+                                                color: fg,
+                                                fontSize: compact ? 14 : 18,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(worshipRefreshProvider, (_, _) {
+      if (_fetching) {
+        _reloadAfterFetch = true;
+      } else {
+        unawaited(_load());
+      }
+    });
+    if (widget.embedded) return _homePrayer(context);
     return Scaffold(
       appBar: AppBar(
         leading: const RouteBackButton(),
@@ -387,6 +668,13 @@ class _PrayerDashboardPageState extends ConsumerState<PrayerDashboardPage>
                           onPressed: () => _openSettings('/worship/reminders'),
                           icon: const Icon(Icons.tune),
                           label: const Text('إعدادات الصلاة والتذكير'),
+                        ),
+                        const SizedBox(height: AppPalette.spaceMd),
+                        DailyWorshipSummaryCard(
+                          key: ValueKey('worship-summary-${_data!.userId}'),
+                          userId: _data!.userId,
+                          today: _data!.today.localDate,
+                          prayerStates: _data!.states,
                         ),
                         const SizedBox(height: AppPalette.spaceMd),
                         const PrayerWidgetActions(),
@@ -617,23 +905,39 @@ class _NoLocationState extends StatelessWidget {
   final VoidCallback onSelect;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppPalette.spaceXl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.location_searching, size: 48),
-          const SizedBox(height: AppPalette.spaceMd),
-          const Text(
-            'فعّل الموقع الحالي لعرض مواقيت الصلاة في مكانك.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppPalette.spaceMd),
-          FilledButton(onPressed: onSelect, child: const Text('إعداد الموقع')),
-        ],
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      const CompanionHeading(
+        'مواقيت الصلاة',
+        'الصلاة القادمة وتسجيل الصلوات الخمس',
+        Icons.mosque_outlined,
       ),
-    ),
+      Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(Icons.location_searching, size: 42),
+            const SizedBox(height: 14),
+            const Text(
+              'فعّل الموقع الحالي لعرض مواقيت الصلاة في مكانك.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onSelect,
+              icon: const Icon(Icons.location_on_outlined),
+              label: const Text('إعداد الموقع'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/qibla'),
+              icon: const Icon(Icons.explore_outlined),
+              label: const Text('اتجاه القبلة'),
+            ),
+          ],
+        ),
+      ),
+    ],
   );
 }
 

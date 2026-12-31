@@ -46,6 +46,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Direct APK distribution. Compress JNI payloads for the universal download.
+    // Per-ABI APKs keep libraries mmap-ready to minimize installed storage.
+    packaging {
+        jniLibs.useLegacyPackaging = !project.hasProperty("split-per-abi")
+    }
+
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {

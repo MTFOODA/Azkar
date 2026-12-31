@@ -1,3 +1,7 @@
+import 'package:azkar/core/utils/user_input.dart';
+
+import 'memorial_choice.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -46,16 +50,14 @@ class OwnerMemorialPagesPage extends ConsumerWidget {
                 if (constraints.maxWidth < AppBreakpoints.mobile) ...[
                   const SectionHeader(
                     title: 'صفحاتي وروابطي',
-                    subtitle:
-                        'أنشئ صفحات تذكارية مستقلة وأدر روابطها من مكان واحد.',
+                    subtitle: 'أنشئ موقع صدقة جارية لكل متوفى، وشارك رابط كل موقع على حدة.',
                   ),
                   const SizedBox(height: AppPalette.spaceMd),
                   createButton,
                 ] else
                   SectionHeader(
                     title: 'صفحاتي وروابطي',
-                    subtitle:
-                        'أنشئ صفحات تذكارية مستقلة وأدر روابطها من مكان واحد.',
+                    subtitle: 'أنشئ موقع صدقة جارية لكل متوفى، وشارك رابط كل موقع على حدة.',
                     trailing: createButton,
                   ),
                 const SizedBox(height: AppPalette.spaceLg),
@@ -70,7 +72,7 @@ class OwnerMemorialPagesPage extends ConsumerWidget {
                     if (items.isEmpty) {
                       return const EmptyView(
                         title: 'لا توجد صفحات تذكارية بعد',
-                        message: 'أنشئ أول صفحة لتبدأ بإضافة المحتوى ومشاركته.',
+                        message: 'أنشئ أول موقع، أضف اسم المتوفى والمحتوى ثم انشر الرابط.',
                       );
                     }
                     return Column(
@@ -116,7 +118,7 @@ class OwnerMemorialPagesPage extends ConsumerWidget {
         key: const ValueKey('create-memorial-page'),
         onPressed: () => _createPage(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('إنشاء صفحة جديدة'),
+        label: const Text('إنشاء موقع صدقة جارية'),
       );
 
   Future<void> _createPage(BuildContext context, WidgetRef ref) async {
@@ -567,7 +569,7 @@ class _MemorialPageIdentityDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.source == null ? 'إنشاء صفحة جديدة' : 'نسخ الصفحة'),
+    title: Text(widget.source == null ? 'إنشاء موقع صدقة جارية' : 'نسخ الصفحة'),
     content: SizedBox(
       width: 480,
       child: SingleChildScrollView(
@@ -578,6 +580,7 @@ class _MemorialPageIdentityDialogState
             children: [
               TextFormField(
                 controller: _name,
+                maxLength: 160,
                 autofocus: true,
                 decoration: InputDecoration(
                   labelText: _gender == 'female'
@@ -588,7 +591,7 @@ class _MemorialPageIdentityDialogState
                     ? _gender == 'female'
                           ? 'أدخل اسم المتوفاة.'
                           : 'أدخل اسم المتوفى.'
-                    : null,
+                    : UserInput.nameError(value),
               ),
               const SizedBox(height: AppPalette.spaceMd),
               FormField<String>(
@@ -623,17 +626,14 @@ class _MemorialPageIdentityDialogState
                 ),
               ),
               const SizedBox(height: AppPalette.spaceMd),
-              TextFormField(
+              MemorialChoice(
                 controller: _dedication,
-                minLines: 2,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'رسالة الإهداء (اختيارية)',
-                ),
+                label: 'رسالة الإهداء (اختيارية)',
               ),
               const SizedBox(height: AppPalette.spaceMd),
               TextFormField(
                 controller: _slug,
+                maxLength: 40,
                 textDirection: TextDirection.ltr,
                 decoration: const InputDecoration(labelText: 'الرابط المختصر'),
                 validator: (value) => PageSlug.validate(value ?? ''),

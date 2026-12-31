@@ -1,3 +1,6 @@
+import '../../content/data/quick_content_library.dart';
+import '../../content/domain/content_type.dart';
+import '../../content/widgets/quick_content_picker.dart';
 import '../../../core/widgets/route_back_button.dart';
 
 import 'dart:async';
@@ -36,8 +39,7 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
   }
 
   Future<void> _load() async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null) return;
+    final userId = ref.read(localUserIdProvider);
     try {
       final local = await ref
           .read(reminderPreferencesLocalStoreProvider)
@@ -59,8 +61,8 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
   }
 
   Future<void> _save(ReminderPreferences next) async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null || _saving) return;
+    final userId = ref.read(localUserIdProvider);
+    if (_saving) return;
     setState(() {
       _saving = true;
       _preferences = next;
@@ -69,16 +71,23 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
       await ref
           .read(localReminderSchedulingEngineProvider)
           .saveLocalPreferencesAndReconcile(userId: userId, preferences: next);
-      final result = await ref
-          .read(reminderPreferencesSyncServiceProvider)
-          .sync(userId);
-      if (result.status == ReminderSyncStatus.conflict) {
-        await _resolveConflict(userId, result);
+      final account = ref.read(accountSessionProvider);
+      ReminderSyncStatus? syncStatus;
+      if (account != null) {
+        final result = await ref
+            .read(reminderPreferencesSyncServiceProvider)
+            .sync(userId);
+        syncStatus = result.status;
+        if (result.status == ReminderSyncStatus.conflict) {
+          await _resolveConflict(userId, result);
+        } else if (mounted) {
+          setState(() => _preferences = result.preferences);
+        }
       } else if (mounted) {
-        setState(() => _preferences = result.preferences);
+        setState(() => _preferences = next);
       }
       await ref.read(localReminderSchedulingEngineProvider).reconcile(userId);
-      if (mounted && result.status == ReminderSyncStatus.offline) {
+      if (mounted && syncStatus == ReminderSyncStatus.offline) {
         _message('حُفظت التغييرات على هذا الجهاز وستُزامن عند الاتصال.');
       }
     } on Object catch (error, stackTrace) {
@@ -487,13 +496,15 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
   List<ReminderConfiguration> get _customConfigurations => _preferences
       .configurations
       .where(
-        (item) => const <String>{
-          'custom_remembrance',
-          'custom_daily_remembrance',
-          'custom_azkar',
-          'custom_dua',
-          'dua',
-        }.contains(item.kind.trim().toLowerCase()),
+        (item) =>
+            !const {'quran-morning', 'quran-evening'}.contains(item.id) &&
+            const <String>{
+              'custom_remembrance',
+              'custom_daily_remembrance',
+              'custom_azkar',
+              'custom_dua',
+              'dua',
+            }.contains(item.kind.trim().toLowerCase()),
       )
       .toList(growable: false);
 
@@ -636,7 +647,7 @@ class _CustomReminderDialogState extends State<_CustomReminderDialog> {
   void _submit() {
     final text = _text.text.trim();
     if (text.isEmpty || text.length > 500) {
-      setState(() => _error = 'اكتب نصاً من 1 إلى 500 حرف.');
+      setState(() => _error = 'اختر نصًا من المكتبة.');
       return;
     }
     if (!RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(_time.text.trim())) {
@@ -679,24 +690,58 @@ class _CustomReminderDialogState extends State<_CustomReminderDialog> {
                 ButtonSegment(value: 'custom_dua', label: Text('دعاء')),
               ],
               selected: {_kind},
-              onSelectionChanged: (value) =>
-                  setState(() => _kind = value.first),
+              onSelectionChanged: (value) => setState(() {
+                if (_kind != value.first) _text.clear();
+                _kind = value.first;
+              }),
             ),
             const SizedBox(height: AppPalette.spaceMd),
-            TextField(
-              controller: _text,
-              maxLines: 4,
-              maxLength: 500,
-              decoration: const InputDecoration(labelText: 'النص'),
-            ),
-            const SizedBox(height: AppPalette.spaceSm),
-            TextField(
-              controller: _time,
-              keyboardType: TextInputType.datetime,
-              decoration: const InputDecoration(
-                labelText: 'الوقت',
-                hintText: '09:30',
+            ListTile(
+              title: Text(
+                _text.text.isEmpty ? 'اختيار من المكتبة' : _text.text,
               ),
+              leading: const Icon(Icons.library_books_outlined),
+              onTap: () async {
+                final preset = await showModalBottomSheet<QuickContentPreset>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => QuickContentPicker(
+                    type: _kind == 'custom_dua'
+                        ? ContentType.dua
+                        : ContentType.azkar,
+                    maxLength: 500,
+                  ),
+                );
+                if (mounted && preset != null) {
+                  setState(() {
+                    _text.text = preset.data['text'] as String;
+                    _error = null;
+                  });
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.schedule),
+              title: const Text('الوقت'),
+              trailing: Text(_time.text, textDirection: TextDirection.ltr),
+              onTap: () async {
+                final parts = _time.text.split(':');
+                final value = await showTimePicker(
+                  context: context,
+                  initialEntryMode: TimePickerEntryMode.dialOnly,
+                  initialTime: TimeOfDay(
+                    hour: (int.tryParse(parts.first) ?? 9).clamp(0, 23),
+                    minute: (int.tryParse(parts.last) ?? 0).clamp(0, 59),
+                  ),
+                );
+                if (mounted && value != null) {
+                  setState(
+                    () => _time.text =
+                        '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
+                  );
+                }
+              },
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -820,8 +865,8 @@ class _NotificationPermissionPageState
           _permissionError = null;
         });
       }
-      final userId = ref.read(accountSessionProvider)?.id;
-      if (state == NotificationPermissionState.granted && userId != null) {
+      final userId = ref.read(localUserIdProvider);
+      if (state == NotificationPermissionState.granted) {
         await ref.read(localReminderSchedulingEngineProvider).reconcile(userId);
       }
     } on Object catch (error, stackTrace) {
@@ -869,10 +914,8 @@ class _NotificationPermissionPageState
           .read(localNotificationServiceProvider)
           .requestExactAlarmPermission();
       await _readPermission();
-      final userId = ref.read(accountSessionProvider)?.id;
-      if (userId != null) {
-        await ref.read(localReminderSchedulingEngineProvider).reconcile(userId);
-      }
+      final userId = ref.read(localUserIdProvider);
+      await ref.read(localReminderSchedulingEngineProvider).reconcile(userId);
     } on Object catch (error, stackTrace) {
       AppLogger.warning(
         'Could not enable exact prayer alarms.',
@@ -890,8 +933,7 @@ class _NotificationPermissionPageState
   }
 
   Future<void> _testNotification() async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null) return;
+    final userId = ref.read(localUserIdProvider);
     setState(() => _busy = true);
     try {
       await ref

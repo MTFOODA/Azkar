@@ -1,0 +1,17 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/feature_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+    <ImageView android:id="@+id/feature_background" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/feature_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <ImageView android:id="@+id/feature_widget_title" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30" android:scaleType="centerInside"/>
+        <LinearLayout android:layoutDirection="ltr" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="70">
+            <ImageView android:id="@+id/bead_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/feature_widget_increment" android:layout_width="0dp" android:layout_weight="2" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+            <ImageView android:id="@+id/bead_previous" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="centerInside" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="8dp"
+    android:background="@drawable/azkar_widget_picker" android:layoutDirection="rtl">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/ramadan_widget_name" android:textColor="#FFE1A3"
+        android:textSize="17sp" android:fontFamily="@font/widget_plex_bold"
+        android:gravity="center" android:includeFontPadding="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/ramadan_widget_description" android:textColor="#FFFDF5"
+        android:textSize="13sp" android:fontFamily="@font/widget_plex_medium"
+        android:gravity="center" android:includeFontPadding="false" android:maxLines="2" />
+</LinearLayout>

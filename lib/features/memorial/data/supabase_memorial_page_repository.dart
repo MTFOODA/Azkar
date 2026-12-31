@@ -1,3 +1,6 @@
+import '../domain/page_slug.dart';
+
+import 'package:azkar/core/utils/user_input.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/utils/app_exception.dart';
@@ -70,10 +73,12 @@ class SupabaseMemorialPageRepository implements MemorialPageRepository {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw const NotAuthorizedException();
     try {
+      UserInput.requireValid(PageSlug.validate(slug));
+      UserInput.requireValid(UserInput.nameError(deceasedName));
       final result = await _client.rpc(
         'create_memorial_page',
         params: <String, dynamic>{
-          'p_slug': slug,
+          'p_slug': PageSlug.normalize(slug),
           'p_deceased_name': deceasedName.trim(),
           'p_deceased_gender': deceasedGender,
           'p_dedication_message': _nullIfBlank(dedicationMessage),
@@ -100,11 +105,13 @@ class SupabaseMemorialPageRepository implements MemorialPageRepository {
       throw const NotAuthorizedException();
     }
     try {
+      UserInput.requireValid(PageSlug.validate(slug));
+      UserInput.requireValid(UserInput.nameError(deceasedName));
       final row = await _client.rpc(
         'duplicate_memorial_page',
         params: <String, dynamic>{
           'p_source_page_id': sourcePageId,
-          'p_slug': slug,
+          'p_slug': PageSlug.normalize(slug),
           'p_deceased_name': deceasedName.trim(),
           'p_deceased_gender': deceasedGender,
           'p_dedication_message': _nullIfBlank(dedicationMessage),
@@ -122,13 +129,19 @@ class SupabaseMemorialPageRepository implements MemorialPageRepository {
   @override
   Future<MemorialPage> update(MemorialPage page) async {
     final userId = _client.auth.currentUser?.id;
+    UserInput.requireValid(PageSlug.validate(page.slug));
+    if (page.deceasedName != null) {
+      UserInput.requireValid(UserInput.nameError(page.deceasedName));
+    }
     if (userId == null || page.ownerUserId != userId) {
       throw const NotAuthorizedException();
     }
     try {
       final row = await _client
           .from('memorial_pages')
-          .update(page.toUpdateRow())
+          .update(
+            page.copyWith(slug: PageSlug.normalize(page.slug)).toUpdateRow(),
+          )
           .eq('id', page.id)
           .eq('owner_user_id', userId)
           .select()

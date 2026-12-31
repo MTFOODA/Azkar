@@ -136,7 +136,7 @@ class _RemembranceWidgetSettingsPageState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            requested ? 'أكمل إضافة ويدجت الأذكار والإهداء من نافذة النظام.' : 'اضغط مطولاً على الشاشة الرئيسية، ثم اختر ويدجت الأذكار والإهداء.',
+            requested ? 'أكمل إضافة ويدجت الصدقة الجارية من نافذة النظام.' : 'اضغط مطولاً على الشاشة الرئيسية، ثم اختر ويدجت الصدقة الجارية.',
           ),
         ),
       );
@@ -197,7 +197,7 @@ class _RemembranceWidgetSettingsPageState
                               ? null
                               : _addWidget,
                           icon: const Icon(Icons.add_to_home_screen),
-                          label: const Text('إضافة ويدجت الأذكار والإهداء'),
+                          label: const Text('إضافة ويدجت الصدقة الجارية'),
                         )
                       else
                         const Text('إضافة الويدجت متاحة من تطبيق الموبايل.'),
@@ -208,7 +208,7 @@ class _RemembranceWidgetSettingsPageState
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'اختَر الأنواع والنصوص التي تظهر على شاشتك الرئيسية. الإعدادات محفوظة لهذا الحساب على هذا الجهاز.',
+                        'الإهداءات تظهر في ويدجت الصدقة الجارية. لعرض باقي نصوصك القصيرة، فعّل «نصوصي المنشورة» في تخصيص ويدجت أذكار اليوم.',
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -216,12 +216,12 @@ class _RemembranceWidgetSettingsPageState
                         runSpacing: 8,
                         children: [
                           for (final type in [
+                            ContentType.dedication,
                             ContentType.azkar,
                             ContentType.dua,
                             ContentType.hadith,
                             ContentType.quran,
                             ContentType.tasbeeh,
-                            ContentType.dedication,
                           ])
                             FilterChip(
                               label: Text(type.pluralLabelAr),
@@ -278,7 +278,7 @@ class _RemembranceWidgetSettingsPageState
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: Text(
-                            'لا يوجد محتوى منشور في صفحاتك بعد. أضف النصوص إلى صفحتك وانشرها لتظهر هنا.',
+                            'انشر موقع صدقة جارية باسم المتوفى لتظهر بطاقته هنا.',
                           ),
                         ),
                       for (final card in _cards)

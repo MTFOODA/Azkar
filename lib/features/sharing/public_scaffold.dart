@@ -74,6 +74,14 @@ class PublicScaffold extends ConsumerWidget {
                             : const AzkarBrandMark(size: 42),
                       ),
                       const Spacer(),
+                      if (isHomePage && account != null)
+                        IconButton(
+                          key: const ValueKey('public-header-notifications'),
+                          tooltip: 'مركز التنبيهات',
+                          onPressed: () =>
+                              context.push('/worship/notification-center'),
+                          icon: const Icon(Icons.notifications_outlined),
+                        ),
                       IconButton(
                         key: const ValueKey('public-header-theme'),
                         tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
@@ -160,7 +168,28 @@ class PublicNavigationDrawer extends ConsumerWidget {
               onTap: () => _go(context, memorialPath ?? '/'),
             ),
             const Divider(),
+            // تظل إعدادات الهاتف متاحة للضيف من دون كشف أدوات أصحاب الصفحات.
+            if (!isMemorialPage && !showAccountTools) ...[
+              ListTile(
+                key: const ValueKey('navigation-sign-in'),
+                leading: const Icon(Icons.login_rounded),
+                title: const Text('تسجيل الدخول'),
+                onTap: () => _go(context, '/login'),
+              ),
+              ListTile(
+                key: const ValueKey('navigation-guest-widgets'),
+                leading: const Icon(Icons.widgets_rounded),
+                title: const Text('إعدادات الودجت'),
+                onTap: () => _go(context, '/widgets/settings'),
+              ),
+            ],
             if (showAccountTools) ...[
+              ListTile(
+                key: const ValueKey('navigation-widget-settings'),
+                leading: const Icon(Icons.widgets_rounded),
+                title: const Text('إعدادات الودجت'),
+                onTap: () => _go(context, '/widgets/settings'),
+              ),
               ListTile(
                 key: const ValueKey('navigation-prayer-times'),
                 leading: const Icon(Icons.mosque_outlined),

@@ -55,8 +55,7 @@ class _PrayerLocationSettingsPageState
   }
 
   Future<void> _load() async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null) return;
+    final userId = ref.read(localUserIdProvider);
     try {
       final local = await ref
           .read(reminderPreferencesLocalStoreProvider)
@@ -106,7 +105,7 @@ class _PrayerLocationSettingsPageState
       );
       final saved = await _savePreferences(next);
       if (saved == null) return;
-      final userId = ref.read(accountSessionProvider)!.id;
+      final userId = ref.read(localUserIdProvider);
       if (saved.manualCity == null) {
         await ref
             .read(localReminderSchedulingEngineProvider)
@@ -171,13 +170,16 @@ class _PrayerLocationSettingsPageState
   Future<ReminderPreferences?> _savePreferences(
     ReminderPreferences next,
   ) async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null) return null;
+    final userId = ref.read(localUserIdProvider);
     setState(() => _busy = true);
     try {
       await ref
           .read(localReminderSchedulingEngineProvider)
           .saveLocalPreferencesAndReconcile(userId: userId, preferences: next);
+      if (ref.read(accountSessionProvider) == null) {
+        await ref.read(localReminderSchedulingEngineProvider).reconcile(userId);
+        return next;
+      }
       final result = await ref
           .read(reminderPreferencesSyncServiceProvider)
           .sync(userId);
@@ -238,8 +240,7 @@ class _PrayerLocationSettingsPageState
   }
 
   Future<void> _checkPrayerData() async {
-    final userId = ref.read(accountSessionProvider)?.id;
-    if (userId == null || _location == null) {
+    if (_location == null) {
       _message('اختر مدينة أو موقعاً أولاً.', isError: true);
       return;
     }

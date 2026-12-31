@@ -45,7 +45,8 @@ void main() {
       keys.every((key) => key.startsWith('reminder-background:v1:')),
       isTrue,
     );
-    expect(keys.any((key) => key.contains('prayer-followup:')), isTrue);
+    expect(keys.any((key) => key.contains('prayer-followup:')), isFalse);
+    expect(keys.any((key) => key.contains('prayer-time:fajr:')), isTrue);
     expect(fixture.platform.permissionRequests, 0);
     expect(
       fixture.platform.scheduled.values.every(
@@ -415,6 +416,42 @@ void main() {
 
     expect(requestCount, greaterThan(0));
     expect(fixture.provider.requestCount, requestCount);
+  });
+
+  test('Simultaneous widget completions share one alert, later prayers still notify', () async {
+    final fixture = await _Fixture.create();
+    addTearDown(fixture.close);
+    await fixture.save(
+      ReminderPreferences(
+        timezoneId: 'Africa/Cairo',
+        postPrayerTasbeehEnabled: true,
+      ),
+    );
+    var now = fixture.clock;
+    final consumer = TasbeehEventNotificationConsumer(
+      notifications: fixture.notifications,
+      preferencesStore: fixture.preferences,
+      currentUserIdProvider: () => fixture.activeUserId,
+      clock: () => now,
+    );
+    Future<void> send(TrackedPrayer prayer, {int age = 0}) => consumer.handle(
+      PrayerCompletionTasbeehEvent(
+        id: 'test-${prayer.id}:post-prayer-tasbeeh',
+        userId: fixture.activeUserId,
+        localDate: DateTime(2026, 1, 1),
+        prayer: prayer,
+        timezoneId: 'Africa/Cairo',
+        timezoneOffsetMinutes: 120,
+        occurredAt: now.subtract(Duration(minutes: age)),
+      ),
+    );
+    await send(TrackedPrayer.fajr, age: 40);
+    expect(fixture.platform.scheduled, isEmpty);
+    await Future.wait([send(TrackedPrayer.dhuhr), send(TrackedPrayer.asr)]);
+    expect(fixture.platform.scheduled, hasLength(1));
+    now = now.add(const Duration(hours: 3));
+    await send(TrackedPrayer.maghrib);
+    expect(fixture.platform.scheduled, hasLength(2));
   });
 
   test('Tasbeeh event replay does not duplicate its notification', () async {

@@ -1,3 +1,5 @@
+import 'package:azkar/features/content/data/religious_content_policy.dart';
+import 'package:azkar/core/utils/app_exception.dart';
 import 'package:azkar/features/content/data/quick_content_library.dart';
 import 'package:azkar/features/content/domain/content_item.dart';
 import 'package:azkar/features/content/domain/content_type.dart';
@@ -26,7 +28,7 @@ void main() {
         }
       }
       final tasbeeh = await QuickContentLibrary.forType(ContentType.tasbeeh);
-      expect(tasbeeh, hasLength(6));
+      expect(tasbeeh, hasLength(19));
       for (final preset in tasbeeh) {
         expect(preset.createDraft().type, ContentType.tasbeeh);
         expect(preset.createDraft().arabicText, isNotEmpty);
@@ -154,7 +156,7 @@ void main() {
   );
 
   test(
-    'presets have unique IDs and create unpublished editable drafts',
+    'presets have unique IDs and create unpublished attributed drafts',
     () async {
       final items = await QuickContentLibrary.load();
       final dataset = await QuranDatasetRepository().dataset();
@@ -163,7 +165,15 @@ void main() {
           'assets/data/quick_content_library/sources.json',
         ),
       ) as Map;
-      expect(items, hasLength(manifest['totalWithBase'] as int));
+      final additions = jsonDecode(
+        await rootBundle.loadString(
+          'assets/data/quick_content_library/catalog_sources.json',
+        ),
+      ) as Map;
+      final extra = additions.entries
+          .where((e) => e.key.toString().startsWith('extra_'))
+          .fold<int>(0, (n, e) => n + (e.value['items'] as int));
+      expect(items, hasLength((manifest['totalWithBase'] as int) + extra));
       expect(items.length, greaterThan(3000));
       expect(items.map((item) => item.id).toSet(), hasLength(items.length));
       for (final preset in items) {
@@ -180,6 +190,74 @@ void main() {
     },
   );
 
+  test(
+    'book editions and added categories retain source, numbering and integrity',
+    () async {
+      final manifest = jsonDecode(
+        await rootBundle.loadString(
+          'assets/data/quick_content_library/catalog_sources.json',
+        ),
+      ) as Map;
+      var total = 0;
+      for (final name in manifest.keys.cast<String>()) {
+        final file = await rootBundle.load(
+          'assets/data/quick_content_library/$name.json',
+        );
+        final bytes = Uint8List.sublistView(file);
+        expect(sha256.convert(bytes).toString(), manifest[name]['sha256']);
+        final rows = (jsonDecode(utf8.decode(bytes))['items'] as List)
+            .cast<Map>();
+        expect(rows.length, manifest[name]['items']);
+        expect(rows.map((r) => r['id']).toSet().length, rows.length);
+        if (!name.startsWith('book_')) continue;
+        final id = name.substring(5);
+        expect(QuickContentLibrary.hadithBooks.containsKey(id), isTrue);
+        total += rows.length;
+        for (final row in rows) {
+          final entry = QuickContentPreset(Map<String, dynamic>.from(row));
+          final item = entry.createDraft();
+          if (item.source != QuickContentLibrary.hadithBooks[id] ||
+              item.hadithNumber!.isEmpty ||
+              item.arabicText != row['text'] ||
+              (const ['bukhari', 'muslim'].contains(id)
+                  ? item.authenticity != HadithAuthenticity.unverified
+                  : !item.authenticity.isVerified)) {
+            fail('Incorrect attribution for ${entry.id}');
+          }
+        }
+      }
+      expect(total, 22213);
+    },
+  );
+
+  test('verified choices pass writer checks, altered bodies and false attribution fail', () async {
+    final dataset = await QuranDatasetRepository().dataset();
+    for (final type in QuickContentLibrary.supportedTypes) {
+      final choice = (await QuickContentLibrary.forType(type)).first;
+      final draft = choice.createDraft(dataset: dataset);
+      await ReligiousContentPolicy.verify(draft);
+      await expectLater(
+        ReligiousContentPolicy.verify(
+          draft.copyWith(arabicText: 'نص غير مدرج'),
+          previous: draft,
+        ),
+        throwsA(isA<ValidationException>()),
+      );
+      await expectLater(
+        ReligiousContentPolicy.verify(draft.copyWith(source: 'مصدر مختلف')),
+        throwsA(isA<ValidationException>()),
+      );
+    }
+    final entry = (await QuickContentLibrary.book('abudawud')).first
+        .createDraft();
+    await ReligiousContentPolicy.verify(entry);
+    await expectLater(
+      ReligiousContentPolicy.verify(
+        entry.copyWith(authenticity: HadithAuthenticity.daif),
+      ),
+      throwsA(isA<ValidationException>()),
+    );
+  });
   test('expanded assets match their recorded counts and checksums', () async {
     final manifest = jsonDecode(
       await rootBundle.loadString(

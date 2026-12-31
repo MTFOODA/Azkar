@@ -1,3 +1,4 @@
+import 'package:azkar/core/utils/user_input.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/app_config.dart';
@@ -17,6 +18,9 @@ class SupabaseAccountAuthService implements AccountAuthService {
     required String password,
   }) async {
     try {
+      UserInput.requireValid(UserInput.nameError(displayName));
+      UserInput.requireValid(UserInput.emailError(email));
+      UserInput.requireValid(UserInput.passwordError(password, create: true));
       final normalizedName = displayName.trim();
       const pageTitlePrefix = 'صفحة الأذكار الخاصة بـ ';
       final availableNameLength = 160 - pageTitlePrefix.runes.length;
@@ -32,69 +36,61 @@ class SupabaseAccountAuthService implements AccountAuthService {
         },
       );
       return response.session != null;
-    } on AuthRetryableFetchException catch (error, stackTrace) {
-      AppLogger.warning(
-        'Account registration network failure',
-        error,
-        stackTrace,
-      );
-      throw NetworkException(technical: error.message, cause: error);
-    } on AuthException catch (error, stackTrace) {
-      AppLogger.warning('Account registration failed', error, stackTrace);
-      throw AppException(_translateAuthError(error), technical: error.message);
+    } on AuthRetryableFetchException {
+      AppLogger.warning('Account registration network failure');
+      throw const NetworkException();
+    } on AuthException catch (error) {
+      AppLogger.warning('Account registration failed');
+      throw AppException(_translateAuthError(error));
     }
   }
 
   @override
   Future<void> signIn({required String email, required String password}) async {
     try {
+      UserInput.requireValid(UserInput.emailError(email));
+      UserInput.requireValid(UserInput.passwordError(password));
       await _client.auth.signInWithPassword(
         email: email.trim(),
         password: password,
       );
-    } on AuthRetryableFetchException catch (error, stackTrace) {
-      AppLogger.warning('Account sign-in network failure', error, stackTrace);
-      throw NetworkException(technical: error.message, cause: error);
-    } on AuthException catch (error, stackTrace) {
-      AppLogger.warning('Account sign-in failed', error, stackTrace);
-      throw AppException(_translateAuthError(error), technical: error.message);
+    } on AuthRetryableFetchException {
+      AppLogger.warning('Account sign-in network failure');
+      throw const NetworkException();
+    } on AuthException catch (error) {
+      AppLogger.warning('Account sign-in failed');
+      throw AppException(_translateAuthError(error));
     }
   }
 
   @override
   Future<void> sendPasswordReset(String email) async {
     try {
+      UserInput.requireValid(UserInput.emailError(email));
       await _client.auth.resetPasswordForEmail(
         email.trim(),
         redirectTo: AppConfig.authRedirectUrl('/reset-password'),
       );
-    } on AuthRetryableFetchException catch (error, stackTrace) {
-      AppLogger.warning(
-        'Account password reset network failure',
-        error,
-        stackTrace,
-      );
-      throw NetworkException(technical: error.message, cause: error);
-    } on AuthException catch (error, stackTrace) {
-      AppLogger.warning('Account password reset failed', error, stackTrace);
-      throw AppException(_translateAuthError(error), technical: error.message);
+    } on AuthRetryableFetchException {
+      AppLogger.warning('Account password reset network failure');
+      throw const NetworkException();
+    } on AuthException catch (error) {
+      AppLogger.warning('Account password reset failed');
+      throw AppException(_translateAuthError(error));
     }
   }
 
   @override
   Future<void> updatePassword(String password) async {
     try {
+      UserInput.requireValid(UserInput.passwordError(password, create: true));
       await _client.auth.updateUser(UserAttributes(password: password));
-    } on AuthRetryableFetchException catch (error, stackTrace) {
-      AppLogger.warning(
-        'Account password update network failure',
-        error,
-        stackTrace,
-      );
-      throw NetworkException(technical: error.message, cause: error);
-    } on AuthException catch (error, stackTrace) {
-      AppLogger.warning('Account password update failed', error, stackTrace);
-      throw AppException(_translateAuthError(error), technical: error.message);
+    } on AuthRetryableFetchException {
+      AppLogger.warning('Account password update network failure');
+      throw const NetworkException();
+    } on AuthException catch (error) {
+      AppLogger.warning('Account password update failed');
+      throw AppException(_translateAuthError(error));
     }
   }
 

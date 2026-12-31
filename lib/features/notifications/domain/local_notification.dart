@@ -30,6 +30,8 @@ class LocalNotificationRequest {
     List<NotificationActionDefinition> actions =
         const <NotificationActionDefinition>[],
     this.hideContentOnLockScreen = false,
+    this.prayerId,
+    this.prayerTime,
   }) : actions = List<NotificationActionDefinition>.unmodifiable(actions) {
     if (accountId.trim().isEmpty ||
         stableKey.trim().isEmpty ||
@@ -56,6 +58,8 @@ class LocalNotificationRequest {
   final timezone.TZDateTime scheduledAt;
   final List<NotificationActionDefinition> actions;
   final bool hideContentOnLockScreen;
+  final String? prayerId;
+  final timezone.TZDateTime? prayerTime;
 }
 
 class NotificationActionEvent {

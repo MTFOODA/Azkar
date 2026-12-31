@@ -1,3 +1,7 @@
+import 'package:azkar/core/utils/user_input.dart';
+
+import 'memorial_choice.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -487,13 +491,11 @@ class _OwnerPageSettingsPageState extends ConsumerState<OwnerPageSettingsPage> {
                   subtitle: 'غيّر بيانات صفحتك ورابطها وحالة النشر.',
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
-                TextFormField(
+                MemorialChoice(
                   controller: _title,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(labelText: 'عنوان الصفحة'),
-                  validator: (text) => (text?.trim().isEmpty ?? true)
-                      ? 'أدخل عنوانًا للصفحة.'
-                      : null,
+                  label: 'عنوان الصفحة',
+                  title: true,
+                  onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: AppPalette.spaceSm),
                 const Text(
@@ -510,6 +512,7 @@ class _OwnerPageSettingsPageState extends ConsumerState<OwnerPageSettingsPage> {
                 const SizedBox(height: AppPalette.spaceMd),
                 TextFormField(
                   controller: _slug,
+                  maxLength: 40,
                   textDirection: TextDirection.ltr,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: 'الرابط المختصر'),
@@ -533,6 +536,7 @@ class _OwnerPageSettingsPageState extends ConsumerState<OwnerPageSettingsPage> {
                 const SizedBox(height: AppPalette.spaceMd),
                 TextFormField(
                   controller: _deceased,
+                  maxLength: 160,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: _gender == 'female'
@@ -543,7 +547,7 @@ class _OwnerPageSettingsPageState extends ConsumerState<OwnerPageSettingsPage> {
                       ? _gender == 'female'
                             ? 'أدخل اسم المتوفاة.'
                             : 'أدخل اسم المتوفى.'
-                      : null,
+                      : UserInput.nameError(text),
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
                 FormField<String>(
@@ -578,22 +582,14 @@ class _OwnerPageSettingsPageState extends ConsumerState<OwnerPageSettingsPage> {
                   ),
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
-                TextFormField(
+                MemorialChoice(
                   controller: _dedication,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'رسالة الإهداء (اختيارية)',
-                  ),
+                  label: 'رسالة الإهداء (اختيارية)',
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
-                TextFormField(
+                MemorialChoice(
                   controller: _description,
-                  minLines: 2,
-                  maxLines: 5,
-                  decoration: const InputDecoration(
-                    labelText: 'وصف الصفحة (اختياري)',
-                  ),
+                  label: 'وصف الصفحة (اختياري)',
                 ),
                 if (_message != null) ...[
                   const SizedBox(height: AppPalette.spaceMd),

@@ -1,0 +1,56 @@
+{
+  "book_bukhari": {
+    "items": 7254,
+    "sha256": "8406f4769dd4ba71d738849c8a83a3b7736155a91a612d625fba1f8b5a0ad4ff",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.min.json",
+    "upstreamSha256": "f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33",
+    "original": 7589
+  },
+  "book_muslim": {
+    "items": 7195,
+    "sha256": "c345ae812420eec420d5e09d30a51fac2f09c3973d6d3a1448a463aa8e3a1505",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json",
+    "upstreamSha256": "2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217",
+    "original": 7563
+  },
+  "book_abudawud": {
+    "items": 661,
+    "sha256": "4d1240ff109eb06ba661a1f045d6ab159bed5a46403e3cb702fb4493809bb414",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-abudawud.min.json",
+    "upstreamSha256": "30dd3792ea65abe7fd0be8d568809d4eac04e38cbbd588b9c6055218fe43675f",
+    "original": 5274
+  },
+  "book_tirmidhi": {
+    "items": 1870,
+    "sha256": "9eb85f7a6df3bd6ab12e6d84d7f5317e1b5d695ef9227e1e5f736cf626ac13f1",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-tirmidhi.min.json",
+    "upstreamSha256": "22b7ffbbca9beb5d4f108cc0389a3cd16917876b3ceb32993c46e1554afd871b",
+    "original": 3998
+  },
+  "book_nasai": {
+    "items": 3590,
+    "sha256": "e0ad14e450a811440ebd28fc0b95d47aade9e25dbc138bbd37e67ece5d7a3e7f",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nasai.min.json",
+    "upstreamSha256": "18294d8da9ec9a735719f26709858ac30657c1122f6a39d179f128bfc59ecb80",
+    "original": 5765
+  },
+  "book_ibnmajah": {
+    "items": 1643,
+    "sha256": "e22be5e8025ecd7035e1d784353f793b2376344d953ce9d0de06247dccd32726",
+    "upstream": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-ibnmajah.min.json",
+    "upstreamSha256": "495fcccdea5f2d157794d2b1bd1eaa0e0a5ff5aeb6be2d7817de8f25e3b3349c",
+    "original": 4343
+  },
+  "extra_dua": {
+    "items": 109,
+    "sha256": "fef4c3140c483e3850ed706fedcddf6c21c209894dd9a3706b5f57e56a0a716e"
+  },
+  "extra_azkar": {
+    "items": 116,
+    "sha256": "3696192487e2a90dff2c2bf3fa2be19f3eb17928317d8cad3015d0970c326d94"
+  },
+  "extra_tasbeeh": {
+    "items": 13,
+    "sha256": "b4e3f1eccee865141576b9526d8ab5e39619284b5f1c5dd1a5202c3bf6aa3cce"
+  }
+}

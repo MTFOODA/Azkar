@@ -34,6 +34,19 @@ public final class AzkarMobilePlugin implements FlutterPlugin, MethodChannel.Met
     }
 
     private void refresh(boolean content) {
+        // يعاد رسم السماء عند وصول تقويم جديد حتى إذا لم تُثبّت ودجت الصلاة.
+        if (!content) {
+            ComponentName sky = new ComponentName(context.getPackageName(), context.getPackageName()+".RamadanWidgetProvider");
+            int[] widgets = AppWidgetManager.getInstance(context).getAppWidgetIds(sky);
+            if (widgets.length > 0) context.sendBroadcast(new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                .setComponent(sky).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgets));
+        }
+        if(content) {
+            ComponentName daily=new ComponentName(context.getPackageName(),context.getPackageName()+".DailyAdhkarWidgetProvider");
+            int[] instances=AppWidgetManager.getInstance(context).getAppWidgetIds(daily);
+            if(instances.length>0) context.sendBroadcast(new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                .setComponent(daily).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,instances));
+        }
         ComponentName component = provider(content);
         int[] ids = AppWidgetManager.getInstance(context).getAppWidgetIds(component);
         if (ids.length == 0) return;
@@ -43,6 +56,35 @@ public final class AzkarMobilePlugin implements FlutterPlugin, MethodChannel.Met
 
     @Override public void onMethodCall(MethodCall call, MethodChannel.Result result) {
         switch (call.method) {
+            case "deviceZone": result.success(java.util.TimeZone.getDefault().getID()); return;
+            case "nextWirdCount":
+                state.edit().putInt("wird_count", (Integer) call.arguments).apply();
+                result.success(null); return;
+            case "recordPrayerResponse": {
+                try {
+                    JSONObject event = new JSONObject((String)call.arguments);
+                    String active = context.getSharedPreferences("azkar_feature_widgets",0).getString("active_namespace",null);
+                    if (active==null || !active.equals(event.getString("owner"))) { result.success(null); return; }
+                    SharedPreferences queue = context.getSharedPreferences("azkar_tasbeeh_widget_actions",0);
+                    String occurrence = event.getString("occurrence");
+                    String key = "response:"+occurrence;
+                    boolean snooze = event.getBoolean("snoozed");
+                    String previous = queue.getString(key,"");
+                    if (!occurrence.matches("[a-f0-9]{64}") || previous.equals("done") || (snooze && !previous.isEmpty())) {
+                        result.success(null); return;
+                    }
+                    org.json.JSONArray events = new org.json.JSONArray(queue.getString("pending","[]"));
+                    events.put(event);
+                    String actionId = event.getString("id");
+                    boolean saved = queue.edit().putString("pending",events.toString()).putString(key,snooze?"retry":"done").putString("last_action",actionId).commit();
+                    if (!saved) { result.error("save_failed","Could not persist prayer response",null); return; }
+                    ComponentName target = new ComponentName(context.getPackageName(), context.getPackageName()+".DailyWorshipWidgetProvider");
+                    int[] ids=AppWidgetManager.getInstance(context).getAppWidgetIds(target);
+                    if(ids.length>0) context.sendBroadcast(new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setComponent(target).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,ids));
+                    result.success(state.getInt("wird_count",7));
+                } catch (org.json.JSONException ex) { result.error("invalid_response","Invalid prayer response",null); }
+                return;
+            }
             case "selectRemembranceAccount": {
                 String account = (String) call.arguments;
                 if (account != null && !account.matches("[a-f0-9]{24}")) {

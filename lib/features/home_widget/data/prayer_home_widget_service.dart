@@ -1,3 +1,5 @@
+import '../../ramadan/domain/sky.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -131,6 +133,7 @@ class PrayerHomeWidgetService {
           <String, Object?>{
             'date': day.localDate.toIso8601String().substring(0, 10),
             if (day.hijri != null) 'hijri': day.hijri!.toJson(),
+            'sky': SkyDay.fromDay(day).frames(),
             'times': {
               for (final prayer in PrayerName.values)
                 prayer.id: day.timeFor(prayer).millisecondsSinceEpoch,

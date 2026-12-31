@@ -1,3 +1,5 @@
+import '../../../account/presentation/memorial_choice.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -234,6 +236,7 @@ class _AdminContentEditorPageState
     });
   }
 
+  String? _chosenText;
   Future<void> _choosePreset() async {
     final type = widget.type;
     final preset = await showModalBottomSheet<QuickContentPreset>(
@@ -254,7 +257,7 @@ class _AdminContentEditorPageState
         builder: (context) => AlertDialog(
           title: const Text('استبدال النص الحالي؟'),
           content: Text(
-            'سيتم ملء الحقول باختيار «${preset.title}». يمكنك تعديله قبل الحفظ.',
+            'سيتم ملء الحقول باختيار «${preset.title}». سيُحفظ النص كما ورد في المكتبة.',
           ),
           actions: [
             TextButton(
@@ -278,6 +281,7 @@ class _AdminContentEditorPageState
       if (!mounted || widget.type != type) return;
       final item = preset.createDraft(dataset: dataset);
       if (!mounted) return;
+      _chosenText = item.arabicText;
       _applyingPreset = true;
       _surahNumber = item.surahNumber;
       _authenticity = item.authenticity;
@@ -334,6 +338,11 @@ class _AdminContentEditorPageState
     final to = int.tryParse(_text('ayahTo').trim()) ?? from;
     try {
       final dataset = await ref.read(quranDatasetRepositoryProvider).dataset();
+      if (!mounted ||
+          from != int.tryParse(_text('ayahFrom')) ||
+          to != int.tryParse(_text('ayahTo'))) {
+        return;
+      }
       final text = dataset.rangeText(_surahNumber ?? 1, from, to);
       if (text == null || text.isEmpty) {
         if (mounted) {
@@ -346,7 +355,12 @@ class _AdminContentEditorPageState
       }
       _c('arabicText').text = text;
       final surah = dataset.surah(_surahNumber ?? 1);
-      if (surah != null) _c('surahName').text = surah.name;
+      if (surah != null) {
+        _c('surahName').text = surah.name;
+        _c('title').text = '${surah.name} • $from–$to';
+        _c('source').text = 'القرآن الكريم — ${surah.name}';
+        _c('translation').clear();
+      }
       await _verifyQuran();
     } catch (error) {
       if (mounted) {
@@ -358,11 +372,20 @@ class _AdminContentEditorPageState
 
   Future<void> _save(bool publish) async {
     if (_busy) return;
-    if (publish && widget.type == ContentType.quran) {
+    if (widget.type == ContentType.quran) {
       final valid = await _verifyQuran();
       if (!mounted || !valid) return;
     }
     final item = _buildDraft().copyWith(isPublished: publish);
+    if (QuickContentLibrary.supports(widget.type) &&
+        widget.type != ContentType.quran &&
+        item.arabicText != _base?.arabicText &&
+        item.arabicText != _chosenText) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اختر نصًا من المكتبة أولًا')),
+      );
+      return;
+    }
     final validation = ContentValidation.validate(
       item,
       forPublication: publish,
@@ -421,10 +444,27 @@ class _AdminContentEditorPageState
     TextInputType? keyboardType,
     TextDirection? direction,
   }) {
+    if (key != 'personName' && key != 'videoUrl') {
+      final value = _text(key);
+      if (value.trim().isEmpty && _error(key) == null && key != 'arabicText') {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppPalette.spaceMd),
+        child: InputDecorator(
+          decoration: InputDecoration(labelText: label, errorText: _error(key)),
+          child: Text(
+            value.isEmpty ? 'اختر من المكتبة' : value,
+            textDirection: direction,
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppPalette.spaceMd),
       child: TextField(
         controller: _c(key),
+        maxLength: key == "personName" ? 160 : 500,
         maxLines: maxLines,
         keyboardType: keyboardType,
         textDirection: direction,
@@ -522,15 +562,15 @@ class _AdminContentEditorPageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                'معاينة حية',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
+            Text('معاينة حية', style: Theme.of(context).textTheme.titleLarge),
             SegmentedButton<bool>(
+              showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
               segments: const [
                 ButtonSegment(
                   value: false,
@@ -574,9 +614,7 @@ class _AdminContentEditorPageState
             label: const Text('اختيار سريع من المكتبة'),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'اختَر نصاً جاهزاً بمصدره أو اكتب محتوى جديداً في الحقول أدناه.',
-          ),
+          const Text('اختر النص من المكتبة ليُحفظ كما ورد في مصدره.'),
           const SizedBox(height: AppPalette.spaceMd),
         ],
         if (widget.type != ContentType.tasbeeh &&
@@ -627,6 +665,39 @@ class _AdminContentEditorPageState
     );
   }
 
+  Widget _ayahChoice(bool start) {
+    final key = start ? 'ayahFrom' : 'ayahTo';
+    final max =
+        _surahs.where((s) => s.number == _surahNumber).firstOrNull?.ayahCount ??
+        1;
+    final min = start
+        ? 1
+        : (int.tryParse(_text('ayahFrom')) ?? 1).clamp(1, max);
+    final current = (int.tryParse(_text(key)) ?? min).clamp(min, max);
+    return DropdownButtonFormField<int>(
+      key: ValueKey((key, _surahNumber, current)),
+      initialValue: current,
+      decoration: InputDecoration(
+        labelText: start ? 'من الآية' : 'إلى الآية',
+        errorText: _error(key),
+      ),
+      items: [
+        for (var i = min; i <= max; i++)
+          DropdownMenuItem(value: i, child: Text('$i')),
+      ],
+      onChanged: _busy
+          ? null
+          : (value) {
+              if (value == null) return;
+              _c(key).text = '$value';
+              if (start && (int.tryParse(_text('ayahTo')) ?? 0) < value) {
+                _c('ayahTo').text = '$value';
+              }
+              unawaited(_insertVerifiedQuranText());
+            },
+    );
+  }
+
   Widget _quranFields() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -670,6 +741,9 @@ class _AdminContentEditorPageState
                 );
                 if (selected.isNotEmpty) {
                   _c('surahName').text = selected.first.name;
+                  _c('ayahFrom').text = '1';
+                  _c('ayahTo').text = '1';
+                  unawaited(_insertVerifiedQuranText());
                 }
                 _quranResult = null;
                 _draft = _buildDraft();
@@ -679,23 +753,12 @@ class _AdminContentEditorPageState
         const SizedBox(height: AppPalette.spaceMd),
         Row(
           children: [
-            Expanded(
-              child: _field(
-                'ayahFrom',
-                'من الآية',
-                keyboardType: TextInputType.number,
-              ),
-            ),
+            Expanded(child: _ayahChoice(true)),
             const SizedBox(width: AppPalette.spaceMd),
-            Expanded(
-              child: _field(
-                'ayahTo',
-                'إلى الآية',
-                keyboardType: TextInputType.number,
-              ),
-            ),
+            Expanded(child: _ayahChoice(false)),
           ],
         ),
+        const SizedBox(height: AppPalette.spaceMd),
         _field('surahName', 'اسم السورة'),
         _field(
           'arabicText',
@@ -754,25 +817,11 @@ class _AdminContentEditorPageState
         _field('narrator', 'الراوي'),
         _field('source', 'الكتاب / المجموعة'),
         _field('hadithNumber', 'رقم الحديث أو المرجع'),
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppPalette.spaceMd),
-          child: DropdownButtonFormField<HadithAuthenticity>(
-            initialValue: _authenticity,
-            decoration: const InputDecoration(labelText: 'درجة الحديث'),
-            items: [
-              for (final value in HadithAuthenticity.values)
-                DropdownMenuItem(value: value, child: Text(value.labelAr)),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() {
-                _hasEdits = true;
-                _authenticity = value;
-                _draft = _buildDraft();
-              });
-            },
+        if (_text('arabicText').isNotEmpty)
+          ListTile(
+            title: const Text('درجة الحديث'),
+            subtitle: Text(_authenticity.labelAr),
           ),
-        ),
         _field('explanation', 'شرح مختصر (اختياري)', maxLines: 4),
       ],
     );
@@ -817,7 +866,26 @@ class _AdminContentEditorPageState
             },
           ),
         ),
-        _field('dedicationMessage', 'رسالة الإهداء', maxLines: 2),
+        MemorialChoice(
+          controller: _c('dedicationMessage'),
+          label: 'رسالة الإهداء',
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.library_books_outlined),
+          label: const Text('اختيار دعاء من المكتبة'),
+          onPressed: () async {
+            final choice = await showModalBottomSheet<QuickContentPreset>(
+              context: context,
+              useSafeArea: true,
+              isScrollControlled: true,
+              builder: (_) => const QuickContentPicker(type: ContentType.dua),
+            );
+            if (!mounted || choice == null) return;
+            _c('arabicText').text = choice.data['text'] as String;
+            _c('source').text = choice.source;
+          },
+        ),
+
         _field(
           'arabicText',
           'الدعاء',

@@ -1,3 +1,7 @@
+import '../../features/quran/data/quran_program_store.dart';
+import '../../features/notifications/domain/local_notification.dart';
+import '../../features/prayer_times/domain/prayer_time_models.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +11,7 @@ import 'package:sembast/sembast.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
+import '../auth/local_guest_identity.dart';
 import '../data/local_theme_repository.dart';
 import '../design/supabase_theme_repository.dart';
 import '../design/theme_repository.dart';
@@ -33,6 +38,7 @@ import '../../features/memorial/data/supabase_memorial_page_repository.dart';
 import '../../features/memorial/domain/memorial_page.dart';
 import '../../features/mobile_platform/domain/mobile_runtime.dart';
 import '../../features/home_widget/data/prayer_home_widget_service.dart';
+import '../../features/home_widget/data/native_widget_bridge.dart';
 import '../../features/home_widget/data/remembrance_widget_service.dart';
 import '../../features/home_widget/data/remembrance_widget_preferences.dart';
 import '../../features/onboarding/data/onboarding_completion_store.dart';
@@ -77,6 +83,10 @@ final mobileRuntimeProvider = Provider<MobileRuntime>(
   (ref) => MobileRuntime.current(),
 );
 
+final nativeWidgetBridgeProvider = Provider<NativeWidgetBridge>(
+  (ref) => NativeWidgetBridge(runtime: ref.watch(mobileRuntimeProvider)),
+);
+
 final onboardingCompletionStoreProvider = Provider<OnboardingCompletionStore>(
   (ref) => OnboardingCompletionStore(),
 );
@@ -97,7 +107,7 @@ final prayerTimesServiceProvider = Provider<PrayerTimesService>((ref) {
 final reminderPreferencesLocalStoreProvider =
     Provider<ReminderPreferencesLocalStore>((ref) {
       return SembastReminderPreferencesStore(
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
       );
     });
 
@@ -122,7 +132,7 @@ final reminderPreferencesSyncServiceProvider =
 final localPrayerCompletionStoreProvider = Provider<LocalPrayerCompletionStore>(
   (ref) {
     return LocalPrayerCompletionStore(
-      currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+      currentUserIdProvider: () => ref.read(localUserIdProvider),
     );
   },
 );
@@ -133,7 +143,7 @@ final localNotificationServiceProvider = Provider<LocalNotificationService>((
   final service = LocalNotificationService(
     platform: FlutterLocalNotificationPlatform(),
     registry: SembastNotificationScheduleRegistry(),
-    currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+    currentUserIdProvider: () => ref.read(localUserIdProvider),
     runtime: MobileRuntime.current(),
   );
   ref.onDispose(() => unawaited(service.dispose()));
@@ -147,7 +157,7 @@ final prayerCompletionStateMachineProvider =
         scheduler: LocalPrayerCompletionReminderScheduler(
           ref.watch(localNotificationServiceProvider),
         ),
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
       );
       ref.onDispose(() => unawaited(machine.dispose()));
       return machine;
@@ -158,7 +168,49 @@ final prayerCompletionNotificationCoordinatorProvider =
       final coordinator = PrayerCompletionNotificationCoordinator(
         stateMachine: ref.watch(prayerCompletionStateMachineProvider),
         notifications: ref.watch(localNotificationServiceProvider),
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
+        onPrayed: (state) async {
+          final owner = state.identity.userId;
+          final service = ref.read(localNotificationServiceProvider);
+          final index = await ref
+              .read(quranDatasetRepositoryProvider)
+              .surahIndex();
+          final store = QuranProgramStore();
+          final pending = await store.pendingSession();
+          final cursor = await store.readCursor();
+          final amount = pending == null
+              ? await store.readAmount()
+              : (pending['end_index'] as int) - (pending['start_index'] as int);
+          final count = QuranProgramStore.portion(
+            cursor,
+            index.map((s) => s.ayahCount),
+            amount,
+            full: pending != null,
+          );
+          if (count == 0 ||
+              !ref.mounted ||
+              ref.read(localUserIdProvider) != owner) {
+            return;
+          }
+          final settings = await ref
+              .read(reminderPreferencesLocalStoreProvider)
+              .read(owner);
+          await service.scheduleIfAbsent(
+            LocalNotificationRequest(
+              accountId: owner,
+              stableKey:
+                  'quran-prayer:v1:${state.identity.prayer.id}:${state.identity.id}',
+              title: 'حان وقت ورد الصلاة',
+              body: 'وردك الآن $count آية · اضغط للقراءة من موضعك في المصحف',
+              scheduledAt: PrayerTimeZones.localDateTime(
+                DateTime.now().add(const Duration(seconds: 3)),
+                state.identity.timezoneId,
+              ),
+              hideContentOnLockScreen:
+                  settings?.preferences.hideNotificationContent ?? false,
+            ),
+          );
+        },
       );
       ref.onDispose(() => unawaited(coordinator.dispose()));
       return coordinator;
@@ -169,7 +221,7 @@ final tasbeehEventNotificationConsumerProvider =
       return TasbeehEventNotificationConsumer(
         notifications: ref.watch(localNotificationServiceProvider),
         preferencesStore: ref.watch(reminderPreferencesLocalStoreProvider),
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
       );
     });
 
@@ -179,7 +231,7 @@ final tasbeehOutboxCoordinatorProvider = Provider<TasbeehOutboxCoordinator>((
   final coordinator = TasbeehOutboxCoordinator(
     stateMachine: ref.watch(prayerCompletionStateMachineProvider),
     consumer: ref.watch(tasbeehEventNotificationConsumerProvider).handle,
-    currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+    currentUserIdProvider: () => ref.read(localUserIdProvider),
   );
   ref.onDispose(() => unawaited(coordinator.dispose()));
   return coordinator;
@@ -188,7 +240,7 @@ final tasbeehOutboxCoordinatorProvider = Provider<TasbeehOutboxCoordinator>((
 final localPrayerScheduleLocationStoreProvider =
     Provider<LocalPrayerScheduleLocationStore>((ref) {
       return LocalPrayerScheduleLocationStore(
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
         allowManualLocation: false,
       );
     });
@@ -203,7 +255,7 @@ final localReminderSchedulingEngineProvider =
         prayerCompletionStateMachine: ref.watch(
           prayerCompletionStateMachineProvider,
         ),
-        currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+        currentUserIdProvider: () => ref.read(localUserIdProvider),
         refreshHomeWidget: ref.watch(prayerHomeWidgetServiceProvider).refresh,
         persistBackgroundSnapshot: ref
             .watch(backgroundReminderServiceProvider)
@@ -216,7 +268,7 @@ final backgroundReminderServiceProvider = Provider<BackgroundReminderService>((
 ) {
   final service = BackgroundReminderService(
     runtime: ref.watch(mobileRuntimeProvider),
-    currentUserId: () => ref.read(accountSessionProvider)?.id,
+    currentUserId: () => ref.read(localUserIdProvider),
   );
   ref.onDispose(service.dispose);
   return service;
@@ -226,7 +278,7 @@ final automaticPrayerLocationServiceProvider =
     Provider<AutomaticPrayerLocationService>(
       (ref) => AutomaticPrayerLocationService(
         ref.watch(localPrayerScheduleLocationStoreProvider),
-        () => ref.read(accountSessionProvider)?.id,
+        () => ref.read(localUserIdProvider),
       ),
     );
 
@@ -237,7 +289,7 @@ final prayerHomeWidgetServiceProvider = Provider<PrayerHomeWidgetService>((
     preferencesStore: ref.watch(reminderPreferencesLocalStoreProvider),
     locationStore: ref.watch(localPrayerScheduleLocationStoreProvider),
     prayerTimesService: ref.watch(prayerTimesServiceProvider),
-    currentUserIdProvider: () => ref.read(accountSessionProvider)?.id,
+    currentUserIdProvider: () => ref.read(localUserIdProvider),
     runtime: ref.watch(mobileRuntimeProvider),
   );
 });
@@ -524,6 +576,12 @@ final accountSessionProvider =
     NotifierProvider<AccountSessionController, User?>(
       AccountSessionController.new,
     );
+
+/// Stable device-local namespace for guest worship data. Remote stores keep
+/// using the authenticated account ID directly.
+final localUserIdProvider = Provider<String>(
+  (ref) => ref.watch(accountSessionProvider)?.id ?? LocalGuestIdentity.id,
+);
 
 final adminAuthServiceProvider = Provider<AdminAuthService>((ref) {
   final client = ref.watch(supabaseClientProvider);

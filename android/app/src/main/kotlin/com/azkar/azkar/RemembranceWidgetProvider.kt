@@ -95,11 +95,17 @@ class RemembranceWidgetProvider : AppWidgetProvider() {
         @Suppress("DEPRECATION")
         private fun update(context: Context, manager: AppWidgetManager, id: Int, advance: Boolean = false) {
             val views = RemoteViews(context.packageName, R.layout.remembrance_widget_pager)
+            val config=FeatureLauncherWidgetProvider.instanceConfig(context,id)
+            val bg=remembranceBackground(context,config)
             val size = remembranceSize(context, id)
             val cards = readRemembranceCards(context)
             val density = context.resources.displayMetrics.density
             val geometry = RemembrancePagerGeometry(size, density)
-            views.setImageViewBitmap(R.id.remembrance_widget_surface, RemembranceCardRenderer.surface(context, size))
+            views.setImageViewBitmap(R.id.remembrance_widget_surface, RemembranceCardRenderer.surface(context, size,bg))
+            views.setInt(R.id.remembrance_widget_surface,"setImageAlpha",config.optInt("backgroundAlpha",255))
+            views.setTextColor(R.id.remembrance_empty,remembranceForeground(bg))
+            val type=WidgetTypography(context,config)
+            type.size(views,R.id.remembrance_empty,type.fit("أنشئ موقع صدقة جارية وانشره لعرض الإهداء",size.width-40,size.height-40,19f,3))
             views.setViewPadding(R.id.remembrance_pager_frame,
                 geometry.insetX, geometry.insetY, geometry.insetX, geometry.insetY)
             // StackView reserves 10% for its rear frames and 4dp per frame edge.
@@ -122,21 +128,21 @@ class RemembranceWidgetProvider : AppWidgetProvider() {
                 for (index in 0 until remembranceAdapterCount(cards.length())) {
                     val cardIndex = remembranceCardIndex(index, cards.length())
                     val card = cards.getJSONObject(cardIndex)
-                    items.addItem(remembranceItemId(card, index), remembranceCardView(context, card, size, nameCount))
+                    items.addItem(remembranceItemId(card, index), remembranceCardView(context, card, size, nameCount,config))
                 }
                 views.setRemoteAdapter(R.id.remembrance_stack, items.build())
             } else {
                 views.setRemoteAdapter(R.id.remembrance_stack, adapter)
             }
             views.setEmptyView(R.id.remembrance_stack, R.id.remembrance_empty)
-            views.setTextViewText(R.id.remembrance_empty, "لا يوجد محتوى ظاهر. اختر النصوص من إعدادات ويدجت الأذكار.")
+            views.setTextViewText(R.id.remembrance_empty, "أنشئ موقع صدقة جارية وانشره لعرض الإهداء")
             val open = Intent(context, MainActivity::class.java).setAction(OPEN_CONTENT)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             views.setPendingIntentTemplate(R.id.remembrance_stack, PendingIntent.getActivity(
                 context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             ))
             views.setOnClickPendingIntent(R.id.remembrance_empty, PendingIntent.getActivity(
-                context, id + 5000, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                context, id + 5000, Intent(open).putExtra("content_route","/dashboard"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             ))
             // Relative navigation follows manual swipes instead of resetting to
             // a saved provider index. Navigation actions are discarded when
@@ -170,7 +176,7 @@ private class RemembranceViews(private val context: Context, private val widgetI
     override fun getViewAt(position: Int): RemoteViews? {
         if (!isActive() || cards.length() == 0) return null
         val card = cards.getJSONObject(remembranceCardIndex(position, cards.length()))
-        return remembranceCardView(context, card, remembranceSize(context, widgetId), nameCount)
+        return remembranceCardView(context, card, remembranceSize(context, widgetId), nameCount,FeatureLauncherWidgetProvider.instanceConfig(context,widgetId))
     }
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
@@ -206,7 +212,7 @@ private fun readRemembranceCards(context: Context): JSONArray = try {
     JSONArray().apply {
         for (index in 0 until source.length()) {
             val card = source.optJSONObject(index) ?: continue
-            if (card.optString("text").isNotBlank() || card.optString("deceasedName").isNotBlank()) put(card)
+            if (card.optString("deceasedName").isNotBlank() && card.optString("kind") == "dedication") put(card)
         }
     }
 } catch (_: Exception) { JSONArray() }
@@ -223,7 +229,25 @@ private fun remembranceNameCount(cards: JSONArray): Int =
         .map { "${it.optString("displayName", it.optString("deceasedName"))}|${it.optString("text")}" }
         .toSet().size.coerceAtLeast(1)
 
-private fun remembranceCardView(context: Context, card: JSONObject, size: SizeF, nameCount: Int): RemoteViews =
+/** يحافظ على اللون الأصلي قبل أول تخصيص للنسخة. */
+private fun remembranceBackground(context:Context,config:JSONObject)=
+    if(config.length()==0) 0xff102a23.toInt() else FeatureLauncherWidgetProvider.background(context,config)
+private fun remembranceForeground(bg:Int)=if(android.graphics.Color.luminance(bg)<.35) 0xfff3f4f6.toInt() else 0xff102a23.toInt()
+
+/** تعرض المعاينة أول بطاقة متاحة فقط، ولا تحرّك المكدس على الهاتف. */
+internal fun remembrancePreview(context:Context,id:Int,config:JSONObject):RemoteViews{
+    val size=WidgetTypography.bounds(context,id,config)
+    val cards=readRemembranceCards(context)
+    val card=cards.optJSONObject(0)?:JSONObject().put("title","أنشئ موقع صدقة جارية وانشره لعرض الإهداء")
+    val views=remembranceCardView(context,card,size,remembranceNameCount(cards),config)
+    views.setImageViewBitmap(R.id.remembrance_surface,RemembranceCardRenderer.surface(context,size,remembranceBackground(context,config)))
+    views.setInt(R.id.remembrance_surface,"setImageAlpha",config.optInt("backgroundAlpha",255))
+    val geometry=RemembrancePagerGeometry(size,context.resources.displayMetrics.density)
+    views.setViewPadding(R.id.remembrance_card_content,geometry.insetX,geometry.insetY,geometry.insetX,geometry.insetY)
+    return views
+}
+
+private fun remembranceCardView(context: Context, card: JSONObject, size: SizeF, nameCount: Int,config:JSONObject): RemoteViews =
     RemoteViews(context.packageName, R.layout.remembrance_widget_surface_card).apply {
         val density = context.resources.displayMetrics.density
         val geometry = RemembrancePagerGeometry(size, density)
@@ -234,7 +258,10 @@ private fun remembranceCardView(context: Context, card: JSONObject, size: SizeF,
             setViewLayoutHeight(R.id.remembrance_card, geometry.rowHeight.toFloat(), TypedValue.COMPLEX_UNIT_PX)
         }
         setViewPadding(R.id.remembrance_card_content, 0, 0, 0, 0)
-        setImageViewBitmap(R.id.remembrance_surface, RemembranceCardRenderer.pagerSurface(context, size))
+        val bg=remembranceBackground(context,config)
+        val fg=remembranceForeground(bg)
+        for(field in listOf(R.id.remembrance_card_title,R.id.remembrance_deceased_name,R.id.remembrance_card_text))setTextColor(field,fg)
+        setImageViewBitmap(R.id.remembrance_surface, RemembranceCardRenderer.pagerSurface(context, size,bg))
         val name = card.optString("deceasedName")
         val heading = card.optString("dedicationHeading")
         val named = name.isNotBlank() && heading.isNotBlank()
@@ -243,7 +270,14 @@ private fun remembranceCardView(context: Context, card: JSONObject, size: SizeF,
             else (if (heading.contains("\u0644\u0647\u0627")) "\u0627\u0644\u0645\u0631\u062d\u0648\u0645\u0629 " else "\u0627\u0644\u0645\u0631\u062d\u0648\u0645 ") + name
         }
         val text = card.optString("text")
-        val bitmap = if (named) RemembranceCardRenderer.dedication(context, displayName, text, size, nameCount, contentSize) else null
+        val type = WidgetTypography(context,config)
+        val title = card.optString("title")
+        val titleHeight = if(text.isBlank()) contentSize.height else contentSize.height*.32f
+        type.size(this,R.id.remembrance_card_title,type.fit(title,contentSize.width,titleHeight,19f,if(text.isBlank()) 3 else 2))
+        if (!named && text.isNotBlank()) {
+            type.size(this,R.id.remembrance_card_text,type.fit(text,contentSize.width,contentSize.height*.65f,22f,12,false,13f))
+        }
+        val bitmap = if (named) RemembranceCardRenderer.dedication(context,displayName,text,size,nameCount,contentSize,fg,type.scale) else null
         setViewVisibility(R.id.remembrance_name_image, if (bitmap != null) View.VISIBLE else View.GONE)
         if (bitmap != null) setImageViewBitmap(R.id.remembrance_name_image, bitmap)
         setContentDescription(R.id.remembrance_name_image, "$displayName\n$text")

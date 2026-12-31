@@ -1,3 +1,5 @@
+import 'features/home_widget/data/widget_snapshot_refresh.dart';
+
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -13,6 +15,7 @@ import 'core/providers/app_providers.dart';
 import 'core/routing/app_router.dart';
 import 'core/utils/app_logger.dart';
 import 'features/notifications/data/local_notification_service.dart';
+import 'features/notifications/data/notification_history_store.dart';
 import 'features/notifications/domain/local_notification.dart';
 import 'features/reminders/domain/reminder_preferences.dart';
 
@@ -43,6 +46,17 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final bridge = ref.read(nativeWidgetBridgeProvider);
+    if (bridge.isSupported) {
+      bridge.channel.setMethodCallHandler((call) async {
+        if (mounted &&
+            call.method == 'widgetAction' &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed) {
+          await ref.read(widgetSnapshotRefreshProvider).refresh();
+        }
+      });
+    }
     unawaited(_setForeground(true));
     final completionCoordinator = ref.read(
       prayerCompletionNotificationCoordinatorProvider,
@@ -53,26 +67,45 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
     _notificationNavigationSubscription = notificationService.actions.listen((
       event,
     ) {
-      final userId = ref.read(accountSessionProvider)?.id;
-      if (userId == null ||
-          event.accountFingerprint !=
-              LocalNotificationService.accountFingerprint(userId)) {
+      final userId = ref.read(localUserIdProvider);
+      if (event.accountFingerprint !=
+          LocalNotificationService.accountFingerprint(userId)) {
         return;
       }
+      unawaited(NotificationHistoryStore.record(userId, event));
+      if (event.actionId != null) return;
+      final key = event.stableKey;
+      final prayer = RegExp(r'^quran-prayer:v1:(fajr|dhuhr|asr|maghrib|isha):')
+          .firstMatch(key)
+          ?.group(1);
+      final session = key.contains(':quran-morning:')
+          ? 'morning'
+          : key.contains(':quran-evening:')
+          ? 'evening'
+          : prayer;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && ref.read(accountSessionProvider)?.id == userId) {
-          ref.read(routerProvider).go('/worship');
+        if (mounted && ref.read(localUserIdProvider) == userId) {
+          ref
+              .read(routerProvider)
+              .go(
+                session == null ? '/worship' : '/quran/program?prayer=$session',
+              );
         }
       });
       WidgetsBinding.instance.ensureVisualUpdate();
     });
     final account = ref.read(accountSessionProvider);
     unawaited(_selectRemembranceAccount(account?.id));
-    notificationService.setActiveAccount(account?.id);
+    notificationService.setActiveAccount(ref.read(localUserIdProvider));
     if (notificationService.isSupported) {
       unawaited(_initializeNotifications(notificationService));
     }
-    if (account == null) unawaited(_clearHomeWidget());
+    // يحافظ الضيف على مواقيته وتنبيهاته المحلية عند إعادة التشغيل.
+    if (account == null && notificationService.isSupported) {
+      unawaited(
+        _reconcileReminderSchedules(ref.read(localUserIdProvider), 'guest'),
+      );
+    }
     if (account != null) {
       unawaited(_refreshDeviceLocation(account.id));
       unawaited(_syncPreferences(account.id, 'login', force: true));
@@ -110,6 +143,7 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
       _positionSubscription = null;
     }
     if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(widgetSnapshotRefreshProvider).refresh());
       final userId = ref.read(accountSessionProvider)?.id;
       if (userId != null) {
         unawaited(_refreshDeviceLocation(userId));
@@ -129,6 +163,8 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
 
   @override
   void dispose() {
+    final bridge = ref.read(nativeWidgetBridgeProvider);
+    if (bridge.isSupported) bridge.channel.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     _accountSubscription.close();
     unawaited(_connectivitySubscription?.cancel());
@@ -144,7 +180,7 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
       await service.initialize();
       if (mounted) {
         await service.cancelInactiveNativeSchedules(
-          ref.read(accountSessionProvider)?.id,
+          ref.read(localUserIdProvider),
         );
       }
     } on Object catch (error, stackTrace) {
@@ -163,7 +199,7 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
     _positionSubscription = null;
     unawaited(_clearHomeWidget());
     final notificationService = ref.read(localNotificationServiceProvider);
-    notificationService.setActiveAccount(next?.id);
+    notificationService.setActiveAccount(ref.read(localUserIdProvider));
     final previousId = previous?.id;
     if (previousId != null) {
       unawaited(
@@ -371,7 +407,7 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
     String userId,
     String trigger,
   ) async {
-    if (!mounted || ref.read(accountSessionProvider)?.id != userId) return;
+    if (!mounted || ref.read(localUserIdProvider) != userId) return;
     try {
       final result = await ref
           .read(localReminderSchedulingEngineProvider)

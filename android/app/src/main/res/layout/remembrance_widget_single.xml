@@ -7,6 +7,6 @@
         android:loopViews="true" android:animateFirstView="false" />
     <TextView android:id="@+id/remembrance_empty" android:layout_width="match_parent" android:layout_height="match_parent"
         android:padding="12dp" android:gravity="center"
-        android:text="اختر النصوص من إعدادات ويدجت الأذكار"
+        android:text="أنشئ موقع صدقة جارية وانشره لعرض الإهداء"
         android:textSize="16sp" android:textColor="#D1D5DB" />
 </FrameLayout>

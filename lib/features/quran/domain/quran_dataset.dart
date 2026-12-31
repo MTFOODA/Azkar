@@ -87,6 +87,48 @@ class QuranDataset {
   int get ayahCount =>
       _ayahs.values.fold(0, (sum, ayahs) => sum + ayahs.length);
 
+  /// Arabic documentation: يبحث في النصوص الأصلية بمفتاح مشتق دون تعديلها.
+  List<(int, int)> searchAyahs(String query, {int limit = 40}) {
+    final key = ArabicTextUtils.comparisonKey(query);
+    if (key.isEmpty) return const [];
+    final results = <(int, int)>[];
+    for (final surah in surahs) {
+      final ayahs = _ayahs[surah.number]!;
+      for (var index = 0; index < ayahs.length; index++) {
+        if (ArabicTextUtils.comparisonKey(verseBody(surah.number, index + 1)!)
+            .contains(key)) {
+          results.add((surah.number, index + 1));
+          if (results.length >= limit) return List.unmodifiable(results);
+        }
+      }
+    }
+    return List.unmodifiable(results);
+  }
+
+  /// تفصل افتتاح السورة كما ورد في المصدر، وتحفظ تشكيل التين والقدر.
+  /// لا تُمسّ الفاتحة أو التوبة أو البسملة الواردة داخل آية النمل.
+  String? openingBasmala(int surahNumber) {
+    if (surahNumber == 1 || surahNumber == 9) return null;
+    final first = ayahText(surahNumber, 1);
+    final reference = ayahText(1, 1);
+    if (first == null || reference == null) return null;
+    final words = first.split(' ');
+    if (words.length <= 4) return null;
+    final opening = words.take(4).join(' ');
+    return ArabicTextUtils.comparisonKey(opening) ==
+            ArabicTextUtils.comparisonKey(reference)
+        ? opening
+        : null;
+  }
+
+  /// للعرض والبحث فقط، وتظل بيانات المصدر ونطاقات التحقق كما هي.
+  String? verseBody(int surahNumber, int ayahNumber) {
+    final original = ayahText(surahNumber, ayahNumber);
+    if (original == null || ayahNumber != 1) return original;
+    final opening = openingBasmala(surahNumber);
+    return opening == null ? original : original.substring(opening.length + 1);
+  }
+
   /// The verified text of a single ayah, or `null` when out of range.
   String? ayahText(int surahNumber, int ayahNumber) {
     final ayahs = _ayahs[surahNumber];

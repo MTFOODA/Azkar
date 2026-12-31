@@ -220,13 +220,17 @@ class _AdminAppearancePageState extends ConsumerState<AdminAppearancePage> {
             ),
           ),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: settings.defaultFontId,
           decoration: const InputDecoration(labelText: 'الخط الافتراضي'),
           items: [
             for (final font in ArabicFonts.all)
               DropdownMenuItem(
                 value: font.id,
-                child: Text('${font.labelAr} — ${font.labelEn}'),
+                child: Text(
+                  '${font.labelAr} — ${font.labelEn}',
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (value) {

@@ -1,3 +1,5 @@
+import '../../prayer_tracking/domain/prayer_completion_state_machine.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -191,6 +193,9 @@ class LocalNotificationService {
       'version': 1,
       'account': accountFingerprint(request.accountId),
       'key': request.stableKey,
+      if (request.actions.isNotEmpty &&
+          _runtime.platform == MobileRuntimePlatform.android)
+        ..._prayerMetadata(request, id),
     });
     await _registry.register(
       accountId: request.accountId,
@@ -239,6 +244,57 @@ class LocalNotificationService {
       );
     }
     return id;
+  }
+
+  // Android actions execute in an isolated engine with no session or database.
+  // Include only opaque identifiers, the occurrence, and cancellation IDs.
+  Map<String, Object> _prayerMetadata(
+    LocalNotificationRequest request,
+    int id,
+  ) {
+    final timed = RegExp(
+      r'^reminder-(?:engine|background):v1:prayer-(?:time|followup):(fajr|dhuhr|asr|maghrib|isha):([0-9]+):',
+    ).firstMatch(request.stableKey);
+    final time =
+        request.prayerTime ??
+        (timed == null
+            ? null
+            : PrayerTimeZones.localDateTime(
+                DateTime.fromMillisecondsSinceEpoch(int.parse(timed.group(2)!)),
+                request.scheduledAt.location.name,
+              ));
+    final prayer = TrackedPrayerX.fromId(
+      request.prayerId ?? timed?.group(1) ?? '',
+    );
+    if (prayer == null) return {};
+    final occurrence =
+        RegExp(r'^prayer-completion:v1:([a-f0-9]{64}):reminder:[12]$')
+            .firstMatch(request.stableKey)
+            ?.group(1) ??
+        (time == null
+            ? null
+            : PrayerOccurrenceIdentity.forPrayerTime(
+                userId: request.accountId,
+                prayer: prayer,
+                prayerTime: time,
+              ).id);
+    if (occurrence == null) return {};
+    final first = 'prayer-completion:v1:$occurrence:reminder:1';
+    final retry = 'prayer-completion:v1:$occurrence:reminder:2';
+    final wird = 'quran-prayer:v1:${prayer.id}:$occurrence';
+    return {
+      'sourceId': id,
+      'goal': prayer.id,
+      if (time != null) 'prayerTime': time.millisecondsSinceEpoch,
+      'timezone': request.scheduledAt.location.name,
+      'occurrence': occurrence,
+      'hide': request.hideContentOnLockScreen,
+      'firstId': stableNotificationId(request.accountId, first),
+      'retryId': stableNotificationId(request.accountId, retry),
+      'retryKey': retry,
+      'wirdId': stableNotificationId(request.accountId, wird),
+      'wirdKey': wird,
+    };
   }
 
   Future<int> scheduleIfAbsent(LocalNotificationRequest request) async {

@@ -54,9 +54,10 @@ internal object RemembranceCardRenderer {
         return min(m.density.toDouble(), sqrt(bytes / 4 / (width * height))).toFloat().coerceAtLeast(0.1f)
     }
 
-    fun surface(context: Context, size: SizeF): Bitmap {
+    /** يحافظ على الشكل والزخرفة الأصليين مع تلوين كل نسخة بصورة مستقلة. */
+    fun surface(context: Context, size: SizeF, background: Int = SURFACE, sky: org.json.JSONArray? = null): Bitmap {
         val scale = scale(context, size.width, size.height, .25f, 1, 8 * 1024 * 1024)
-        val key = "${size.width}|${size.height}|$scale"
+        val key = "${size.width}|${size.height}|$scale|$background|$sky"
         surfaces.get(key)?.let { return it }
         val bitmap = Bitmap.createBitmap(ceil(size.width * scale).toInt(), ceil(size.height * scale).toInt(), Bitmap.Config.ARGB_8888)
         bitmap.density = Bitmap.DENSITY_NONE
@@ -69,10 +70,11 @@ internal object RemembranceCardRenderer {
             (base[index] + (safe - base[index]) * blend) * if (index % 2 == 0) size.width else size.height
         }
         val path = Path().apply { addRoundRect(RectF(.6f, .6f, size.width - .6f, size.height - .6f), radii, Path.Direction.CW) }
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SURFACE }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = background }
         canvas.drawPath(path, paint)
         canvas.save()
         canvas.clipPath(path)
+        if (sky != null) RamadanSky.draw(canvas, size, sky)
         paint.color = Color.argb(20, 156, 163, 175)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1f
@@ -109,33 +111,33 @@ internal object RemembranceCardRenderer {
     fun pagerInsetX(size: SizeF) = max(horizontalPadding(size), size.width * .11f)
     fun pagerInsetY(size: SizeF) = max(verticalPadding(size), size.height * .11f)
 
-    fun pagerSurface(context: Context, size: SizeF): Bitmap {
-        val source = surface(context, size)
-        val key = "pager|${size.width}|${size.height}|${source.width}|${source.height}"
+    fun pagerSurface(context: Context, size: SizeF, background:Int=SURFACE): Bitmap {
+        val source = surface(context, size, background)
+        val key = "pager|$background|${size.width}|${size.height}|${source.width}|${source.height}"
         surfaces.get(key)?.let { return it }
         val x = (source.width * pagerInsetX(size) / size.width).toInt()
         val y = (source.height * pagerInsetY(size) / size.height).toInt()
         val result = Bitmap.createBitmap(source.width - x * 2, source.height - y * 2, Bitmap.Config.ARGB_8888)
         result.density = Bitmap.DENSITY_NONE
         Canvas(result).apply {
-            drawColor(SURFACE)
+            drawColor(background)
             drawBitmap(source, -x.toFloat(), -y.toFloat(), null)
         }
         surfaces.put(key, result)
         return result
     }
 
-    fun dedication(context: Context, name: String, text: String, size: SizeF, count: Int, contentSize: SizeF? = null): Bitmap? = try {
+    fun dedication(context: Context, name: String, text: String, size: SizeF, count: Int, contentSize: SizeF? = null, foreground:Int=TEXT, textScale:Float=1f): Bitmap? = try {
         val width = (contentSize?.width ?: (size.width - horizontalPadding(size) * 2)).toInt().coerceAtLeast(40)
         val height = (contentSize?.height ?: (size.height - verticalPadding(size) * 2)).toInt().coerceAtLeast(30)
         val scale = scale(context, width.toFloat(), height.toFloat(), .5f, count, 16 * 1024 * 1024)
         val m = context.resources.displayMetrics
-        val fontScale = m.scaledDensity / m.density
-        val key = "$name|$text|$width|$height|$scale|$fontScale"
+        val fontScale = m.scaledDensity / m.density * textScale
+        val key = "$foreground|$name|$text|$width|$height|$scale|$fontScale"
         passages.get(key) ?: run {
             val face = if (Build.VERSION.SDK_INT >= 26) context.resources.getFont(R.font.aref_ruqaa_bold)
                 else Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/aref_ruqaa/ArefRuqaa-Bold.ttf")
-            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = TEXT; typeface = face }
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = foreground; typeface = face }
             fun paragraph(value: String, sp: Float, maxLines: Int = Int.MAX_VALUE): StaticLayout {
                 val paragraphPaint = TextPaint(paint).apply { textSize = sp * fontScale }
                 return StaticLayout.Builder.obtain(value, 0, value.length, paragraphPaint, width)

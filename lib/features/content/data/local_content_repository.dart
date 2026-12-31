@@ -1,3 +1,5 @@
+import 'religious_content_policy.dart';
+
 import 'dart:async';
 
 import 'package:sembast/sembast.dart';
@@ -79,6 +81,7 @@ class LocalContentRepository implements ContentRepository {
         break;
       }
     }
+    await ReligiousContentPolicy.verify(item, previous: previous);
     final saved = item.copyWith(
       id: id,
       createdAt: previous?.createdAt ?? now,

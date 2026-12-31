@@ -67,13 +67,17 @@ class _CardStyleEditorState extends State<CardStyleEditor> {
         Text('مظهر البطاقة', style: theme.textTheme.titleLarge),
         const SizedBox(height: AppPalette.spaceMd),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: style.fontFamily,
           decoration: const InputDecoration(labelText: 'الخط العربي'),
           items: [
             for (final font in ArabicFonts.all)
               DropdownMenuItem(
                 value: font.id,
-                child: Text('${font.labelAr} — ${font.labelEn}'),
+                child: Text(
+                  '${font.labelAr} — ${font.labelEn}',
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (value) {

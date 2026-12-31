@@ -1,3 +1,7 @@
+import 'package:azkar/core/utils/user_input.dart';
+
+import '../../../core/design/companion.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,15 +21,8 @@ class AccountLoginPage extends ConsumerStatefulWidget {
   ConsumerState<AccountLoginPage> createState() => _AccountLoginPageState();
 }
 
-String? _passwordError(String? value) {
-  final password = value ?? '';
-  if (password.length < 8) return 'استخدم 8 أحرف على الأقل.';
-  if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
-      !RegExp(r'\d').hasMatch(password)) {
-    return 'يجب أن تحتوي كلمة المرور على حرف واحد ورقم واحد على الأقل.';
-  }
-  return null;
-}
+String? _passwordError(String? value) =>
+    UserInput.passwordError(value, create: true);
 
 class _AccountLoginPageState extends ConsumerState<AccountLoginPage> {
   final _formKey = GlobalKey<FormState>();
@@ -42,7 +39,7 @@ class _AccountLoginPageState extends ConsumerState<AccountLoginPage> {
   }
 
   Future<void> _signIn() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_busy || !_formKey.currentState!.validate()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -70,6 +67,7 @@ class _AccountLoginPageState extends ConsumerState<AccountLoginPage> {
     await ref
         .read(accountSessionProvider.notifier)
         .signIn(email: _email.text, password: _password.text);
+    if (!mounted) return "/dashboard";
     final administrator = await ref
         .read(adminSessionProvider.notifier)
         .refreshCurrentUser()
@@ -99,17 +97,19 @@ class _AccountLoginPageState extends ConsumerState<AccountLoginPage> {
               textDirection: TextDirection.ltr,
               autofillHints: const [AutofillHints.username],
               decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
-              validator: _emailError,
+              validator: UserInput.emailError,
             ),
             const SizedBox(height: AppPalette.spaceMd),
             TextFormField(
               controller: _password,
               obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              enableIMEPersonalizedLearning: false,
               textDirection: TextDirection.ltr,
               autofillHints: const [AutofillHints.password],
               decoration: const InputDecoration(labelText: 'كلمة المرور'),
-              validator: (value) =>
-                  (value ?? '').isEmpty ? 'أدخل كلمة المرور.' : null,
+              validator: UserInput.passwordError,
               onFieldSubmitted: (_) => _busy ? null : _signIn(),
             ),
             if (_error != null) ...[
@@ -251,10 +251,7 @@ class _AccountRegistrationPageState
                   validator: (value) {
                     final name = value?.trim() ?? '';
                     if (name.isEmpty) return 'أدخل اسمك.';
-                    if (name.length > 160) {
-                      return 'يجب ألا يتجاوز الاسم 160 حرفًا.';
-                    }
-                    return null;
+                    return UserInput.nameError(value);
                   },
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
@@ -267,12 +264,15 @@ class _AccountRegistrationPageState
                   decoration: const InputDecoration(
                     labelText: 'البريد الإلكتروني',
                   ),
-                  validator: _emailError,
+                  validator: UserInput.emailError,
                 ),
                 const SizedBox(height: AppPalette.spaceMd),
                 TextFormField(
                   controller: _password,
                   obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enableIMEPersonalizedLearning: false,
                   textDirection: TextDirection.ltr,
                   autofillHints: const [AutofillHints.newPassword],
                   textInputAction: TextInputAction.next,
@@ -285,6 +285,9 @@ class _AccountRegistrationPageState
                 TextFormField(
                   controller: _passwordConfirmation,
                   obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enableIMEPersonalizedLearning: false,
                   textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
@@ -355,7 +358,7 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
   }
 
   Future<void> _sendReset() async {
-    final error = _emailError(_email.text);
+    final error = UserInput.emailError(_email.text);
     if (error != null) {
       setState(() => _error = error);
       return;
@@ -442,6 +445,9 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
           TextField(
             controller: _password,
             obscureText: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            enableIMEPersonalizedLearning: false,
             textDirection: TextDirection.ltr,
             decoration: const InputDecoration(
               labelText: 'كلمة المرور الجديدة (8 أحرف، وحرف ورقم على الأقل)',
@@ -451,6 +457,9 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
           TextField(
             controller: _confirmation,
             obscureText: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            enableIMEPersonalizedLearning: false,
             textDirection: TextDirection.ltr,
             decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور'),
           ),
@@ -529,16 +538,25 @@ class _AccountAuthFrame extends StatelessWidget {
         padding: const EdgeInsets.all(AppPalette.spaceLg),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppPalette.spaceXl),
+          child: CompanionEntrance(
+            child: Panel(
+              padding: 22,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: AppPalette.spaceSm),
-                  Text(subtitle),
-                  const SizedBox(height: AppPalette.spaceLg),
+                  if (MediaQuery.sizeOf(context).height < 700) ...[
+                    Text(title, style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                  ] else
+                    CompanionHeading(
+                      title,
+                      subtitle,
+                      Icons.lock_outline_rounded,
+                    ),
                   ...children,
                 ],
               ),
@@ -579,12 +597,4 @@ class _RegistrationUnavailableNotice extends StatelessWidget {
       ),
     ],
   );
-}
-
-String? _emailError(String? value) {
-  final email = value?.trim() ?? '';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-    return 'أدخل بريدًا إلكترونيًا صحيحًا.';
-  }
-  return null;
 }

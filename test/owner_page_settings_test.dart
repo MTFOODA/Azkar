@@ -35,7 +35,7 @@ void main() {
           _settingsApp(_RecordingMemorialPageRepository()),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(TextFormField), findsNWidgets(5));
+        expect(find.byType(TextFormField), findsNWidgets(2));
         expect(tester.takeException(), isNull, reason: 'width: $width');
       }
       addTearDown(tester.view.resetPhysicalSize);
@@ -49,16 +49,19 @@ void main() {
     await tester.pumpWidget(_settingsApp(repository));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'صفحة جديدة');
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('صدقة جارية عن أحبتنا').last);
+    await tester.pumpAndSettle();
     await tester.pump();
-    expect(find.text('صفحة جديدة').last, findsOneWidget);
+    expect(find.text('صدقة جارية عن أحبتنا').last, findsOneWidget);
 
     final save = find.widgetWithText(FilledButton, 'حفظ التغييرات');
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(repository.updates.single.title, 'صفحة جديدة');
+    expect(repository.updates.single.title, 'صدقة جارية عن أحبتنا');
   });
 
   testWidgets('deceased name and dedication are saved in page settings', (
@@ -70,23 +73,19 @@ void main() {
 
     expect(
       tester
-          .widget<TextFormField>(find.byType(TextFormField).at(2))
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
           .controller!
           .text,
       'اسم محفوظ سابقًا',
     );
-    expect(
-      tester
-          .widget<TextFormField>(find.byType(TextFormField).at(3))
-          .controller!
-          .text,
-      'رسالة محفوظة سابقًا',
-    );
-    await tester.enterText(find.byType(TextFormField).at(2), 'أحمد محمد');
-    await tester.enterText(
-      find.byType(TextFormField).at(3),
-      'نسألكم الدعاء له بالرحمة.',
-    );
+    expect(find.text('رسالة محفوظة سابقًا'), findsWidgets);
+    await tester.enterText(find.byType(TextFormField).at(1), 'أحمد محمد');
+    final dedication = find.byType(DropdownButtonFormField<String>).at(1);
+    await tester.ensureVisible(dedication);
+    await tester.tap(dedication);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نسألكم الدعاء بالرحمة والمغفرة').last);
+    await tester.pumpAndSettle();
     final save = find.widgetWithText(FilledButton, 'حفظ التغييرات');
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -97,7 +96,7 @@ void main() {
     expect(repository.updates.single.deceasedGender, 'male');
     expect(
       repository.updates.single.dedicationMessage,
-      'نسألكم الدعاء له بالرحمة.',
+      'نسألكم الدعاء بالرحمة والمغفرة',
     );
   });
 
@@ -109,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('جنس المتوفى'), findsNothing);
-    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(3));
     expect(find.text('المرحوم'), findsOneWidget);
     expect(find.text('المرحومة'), findsOneWidget);
     MemorialGenderSegmentedControl control() =>
@@ -191,7 +190,7 @@ void main() {
     await tester.pumpWidget(_settingsApp(repository));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(1), 'new-owner-page');
+    await tester.enterText(find.byType(TextFormField).at(0), 'new-owner-page');
     final save = find.widgetWithText(FilledButton, 'حفظ التغييرات');
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -226,7 +225,7 @@ void main() {
     await tester.pumpWidget(_settingsApp(repository));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(1), 'taken-page');
+    await tester.enterText(find.byType(TextFormField).at(0), 'taken-page');
     final save = find.widgetWithText(FilledButton, 'حفظ التغييرات');
     await tester.ensureVisible(save);
     await tester.tap(save);

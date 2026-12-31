@@ -64,6 +64,51 @@ class AboutDeveloperPage extends StatelessWidget {
                             : 'تحميل نسخة أندرويد',
                       ),
                     ),
+                    if (_androidVersion == '1.1.0' &&
+                        AppConfig.androidApkDownloadUri?.host == 'github.com')
+                      ExpansionTile(
+                        title: Text(
+                          isEnglish
+                              ? 'Smaller Android downloads'
+                              : 'نسخ أندرويد بحجم أصغر',
+                        ),
+                        subtitle: Text(
+                          isEnglish ? 'Use the main download if unsure' : 'لو مش عارف معمارية جهازك استخدم النسخة الشاملة بالأعلى',
+                        ),
+                        children: [
+                          for (final abi in const [
+                            'arm64-v8a',
+                            'armeabi-v7a',
+                            'x86_64',
+                          ])
+                            ListTile(
+                              leading: const Icon(Icons.download_outlined),
+                              title: Text(
+                                abi,
+                                textDirection: TextDirection.ltr,
+                              ),
+                              subtitle: Text(switch (abi) {
+                                'arm64-v8a' =>
+                                  isEnglish
+                                      ? 'Most modern phones'
+                                      : 'معظم الهواتف الحديثة',
+                                'armeabi-v7a' =>
+                                  isEnglish
+                                      ? '32-bit ARM devices'
+                                      : 'هواتف ARM ذات ٣٢ بت',
+                                _ =>
+                                  isEnglish
+                                      ? '64-bit Intel devices'
+                                      : 'أجهزة Intel ذات ٦٤ بت',
+                              }),
+                              onTap: () => _downloadAndroid(
+                                context,
+                                isEnglish: isEnglish,
+                                abi: abi,
+                              ),
+                            ),
+                        ],
+                      ),
                     if (_androidVersion != null) ...[
                       const SizedBox(height: AppPalette.spaceSm),
                       Text(
@@ -125,8 +170,12 @@ class AboutDeveloperPage extends StatelessWidget {
   Future<void> _downloadAndroid(
     BuildContext context, {
     required bool isEnglish,
+    String? abi,
   }) async {
-    final uri = AppConfig.androidApkDownloadUri;
+    final base = AppConfig.androidApkDownloadUri;
+    final uri = abi == null
+        ? base
+        : base?.resolve('AZKAR-v$_androidVersion-$abi.apk');
     final opened =
         uri != null && await SharingService.openExternal(uri.toString());
     if (!opened && context.mounted) {

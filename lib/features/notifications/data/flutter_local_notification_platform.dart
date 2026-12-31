@@ -1,3 +1,5 @@
+import 'prayer_background_action.dart';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as timezone;
 
@@ -79,7 +81,7 @@ class FlutterLocalNotificationPlatform
               ),
               DarwinNotificationAction.plain(
                 'snooze',
-                'لسه مصليتش',
+                'لسه',
                 options: <DarwinNotificationActionOption>{
                   DarwinNotificationActionOption.foreground,
                 },
@@ -91,6 +93,7 @@ class FlutterLocalNotificationPlatform
     );
     final initialized = await _plugin.initialize(
       settings: settings,
+      onDidReceiveBackgroundNotificationResponse: handlePrayerInBackground,
       onDidReceiveNotificationResponse: (response) {
         onResponse(
           NotificationPlatformResponse(
@@ -206,8 +209,11 @@ class FlutterLocalNotificationPlatform
         'Local notification scheduling is available only on Android and iOS.',
       );
     }
-    final visibleTitle = hideContentOnLockScreen ? 'AZKAR | أذكار' : title;
-    final visibleBody = hideContentOnLockScreen ? 'لديك تذكير من أذكار.' : body;
+    final redact =
+        hideContentOnLockScreen &&
+        _runtime.platform != MobileRuntimePlatform.android;
+    final visibleTitle = redact ? 'AZKAR | أذكار' : title;
+    final visibleBody = redact ? 'لديك تذكير من أذكار.' : body;
     await _plugin.zonedSchedule(
       id: id,
       title: visibleTitle,
@@ -229,8 +235,8 @@ class FlutterLocalNotificationPlatform
                 (action) => AndroidNotificationAction(
                   action.id,
                   action.title,
-                  showsUserInterface: true,
-                  cancelNotification: false,
+                  showsUserInterface: false,
+                  cancelNotification: true,
                 ),
               )
               .toList(growable: false),

@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -170,7 +172,21 @@ class LocalReminderSchedulingEngine {
     }
 
     final calendar = calendars.isEmpty ? null : calendars.values.first;
-    final timezoneId = calendar?.timezoneId ?? resolvedTimezoneId;
+    var timezoneId = calendar?.timezoneId ?? resolvedTimezoneId;
+    if (timezoneId == null &&
+        preferences.configurations.any(
+          (e) =>
+              e.enabled &&
+              const {'quran-morning', 'quran-evening'}.contains(e.id),
+        )) {
+      try {
+        final device = await const MethodChannel('azkar/home_widget')
+            .invokeMethod<String>('deviceZone');
+        if (device != null) timezoneId = PrayerTimeZones.location(device).name;
+      } on Object catch (e) {
+        AppLogger.warning('Could not resolve device time zone', e);
+      }
+    }
     final candidates = timezoneId == null
         ? <_Candidate>[]
         : _buildCandidates(
@@ -250,7 +266,7 @@ class LocalReminderSchedulingEngine {
         calendars: calendars,
         timezoneId: calendar!.timezoneId,
       );
-    } else {
+    } else if (!preferences.prayerTimeNotificationsEnabled && !backgroundMode) {
       await prayerCompletionStateMachine.cancelAccountSchedules(userId);
     }
 
@@ -281,6 +297,17 @@ class LocalReminderSchedulingEngine {
           title: candidate.title,
           body: candidate.body,
           scheduledAt: candidate.scheduledAt,
+          actions:
+              candidate.key.contains(':prayer-time:') ||
+                  candidate.key.contains(':prayer-followup:')
+              ? [
+                  NotificationActionDefinition(
+                    id: 'mark_complete',
+                    title: 'صليت',
+                  ),
+                  NotificationActionDefinition(id: 'snooze', title: 'لسه'),
+                ]
+              : const [],
           hideContentOnLockScreen: preferences.hideNotificationContent,
         ),
       );
@@ -400,16 +427,15 @@ class LocalReminderSchedulingEngine {
           );
           if (backgroundMode &&
               preferences.prayerRemindersEnabled &&
+              !preferences.prayerTimeNotificationsEnabled &&
               followup.isAfter(localNow) &&
               (foregroundCompletionUntil == null ||
                   !prayerTime.isBefore(foregroundCompletionUntil!)) &&
               !ReminderQuietHours.contains(followup, preferences)) {
             candidates.add(
               _Candidate(
-                key: _key(
-                  'prayer-followup',
-                  '${location.cacheIdentifier}|${prayer.id}|$dateKey',
-                ),
+                key:
+                    '${_keyPrefix}prayer-followup:${prayer.id}:${prayerTime.millisecondsSinceEpoch}:${Uri.encodeComponent(timezoneId)}',
                 title: 'تذكير بالصلاة',
                 body: 'هل أتممت صلاة ${_prayerArabic(prayer)}؟',
                 scheduledAt: followup,
@@ -421,10 +447,8 @@ class LocalReminderSchedulingEngine {
               prayerTime.isAfter(localNow)) {
             candidates.add(
               _Candidate(
-                key: _key(
-                  'prayer-time',
-                  '${location.cacheIdentifier}|$timezoneId|${prayer.id}|$dateKey',
-                ),
+                key:
+                    '${_keyPrefix}prayer-time:${prayer.id}:${prayerTime.millisecondsSinceEpoch}:${Uri.encodeComponent(timezoneId)}',
                 title: 'موعد الصلاة',
                 body: 'حان وقت صلاة ${_prayerArabic(prayer)}.',
                 scheduledAt: prayerTime,
@@ -495,7 +519,12 @@ class LocalReminderSchedulingEngine {
           zone: zone,
           date: date,
           time: time,
-          key: _key('custom', '$timezoneId|${configuration.id}|$dateKey'),
+          key: _key(
+            const {'quran-morning', 'quran-evening'}.contains(configuration.id)
+                ? configuration.id
+                : 'custom',
+            '$timezoneId|${configuration.id}|$dateKey',
+          ),
           title: title is String && title.trim().isNotEmpty
               ? title.trim()
               : 'تذكير مخصص',

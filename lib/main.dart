@@ -58,8 +58,11 @@ Future<void> main() async {
     AppLogger.info('AZKAR is running with the offline demo backend.');
   }
 
-  // Only the default family is awaited; other families load lazily when used.
-  await ArabicFontLoader.ensureDefault();
+  // يثبت الخطان قبل قياس صفحات المصحف والواجهة.
+  await ArabicFontLoader.ensureAll([
+    ArabicFonts.defaultFontId,
+    ArabicFonts.ibmPlexSansArabic,
+  ]);
   _registerFontLicenses();
 
   try {

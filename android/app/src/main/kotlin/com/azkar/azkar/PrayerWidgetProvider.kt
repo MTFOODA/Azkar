@@ -48,6 +48,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             R.id.widget_asr, R.id.widget_maghrib, R.id.widget_isha)
 
         fun refreshAll(context: Context) {
+            RamadanSky.cancel(context)
+            FeatureLauncherWidgetProvider.refreshAll(context, "ramadan")
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, PrayerWidgetProvider::class.java))
             if (ids.isEmpty()) {
@@ -81,13 +83,39 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun render(context: Context, id: Int): RemoteViews {
+        /** تعرض المعاينة نفس مواقيت النسخة من دون إعادة جدولة المنبه. */
+        fun render(context: Context, id: Int, preview: JSONObject? = null): RemoteViews {
+            val config = preview ?: FeatureLauncherWidgetProvider.instanceConfig(context,id)
+            val bg = if(config.length()==0) 0xff102a23.toInt() else FeatureLauncherWidgetProvider.background(context,config)
+            val sky = if(config.optBoolean("autoSky", true)) RamadanSky.frame(context,preview == null) else null
+            val dark = sky != null || android.graphics.Color.luminance(bg)<.35
+            val fg = if(dark) 0xfff3f4f6.toInt() else 0xff102a23.toInt()
+            val language = if(config.optString("numerals")=="latin") Locale.US else Locale("ar")
             val views = RemoteViews(context.packageName, R.layout.prayer_widget_artistic)
-            val size = RemembranceCardRenderer.widgetSize(context, id)
-            views.setImageViewBitmap(R.id.prayer_widget_surface, RemembranceCardRenderer.surface(context, size))
+            val size = WidgetTypography.bounds(context,id,config,prayer=true)
+            views.setImageViewBitmap(R.id.prayer_widget_surface, RemembranceCardRenderer.surface(context, size,bg,sky))
+            views.setInt(R.id.prayer_widget_surface,"setImageAlpha",config.optInt("backgroundAlpha",255))
+            views.setTextColor(R.id.widget_clock,fg)
+            views.setViewVisibility(R.id.prayer_times_row,if(config.optBoolean("hideSecondary")) android.view.View.GONE else android.view.View.VISIBLE)
             val density = context.resources.displayMetrics.density
-            val inset = (RemembranceCardRenderer.horizontalPadding(size) * density).toInt()
-            views.setViewPadding(R.id.prayer_widget_content, inset, (4 * density).toInt(), inset, (4 * density).toInt())
+            val inset = (size.width * .055f).coerceIn(10f, 32f)
+            val px = (inset * density).toInt()
+            views.setViewPadding(R.id.prayer_widget_content,px,(3*density).toInt(),px,(3*density).toInt())
+            val type = WidgetTypography(context,config)
+            val width = size.width - inset * 2
+            val half = (size.height-9f) / 2
+            val header = if (config.optBoolean("hideSecondary")) half*2 else half
+            type.size(views,R.id.widget_clock,type.fit("00:00",width*.29f,header,42f,1,true,15f))
+            val accent=if(dark) 0xffffde98.toInt() else 0xff87521a.toInt()
+            fun label(id:Int, value:String) {
+                val text = FeatureLauncherWidgetProvider.formatDigits(value,config.optString("numerals","arabic"))
+                when(id) {
+                    R.id.widget_gregorian,R.id.widget_hijri ->
+                        type.label(views,id,text,width*.26f-5,header/2,16f,fg,1,false,8f)
+                    R.id.widget_next -> type.label(views,id,text,width*.34f,header,18f,accent,2,true,9f)
+                    else -> type.label(views,id,text,(width-4)/6,half,19f,fg,2,true,9f)
+                }
+            }
             val open = Intent(context, MainActivity::class.java).apply {
                 action = OPEN_PRAYER
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -95,11 +123,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(
                 context, 901, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             ))
-            views.setTextViewText(R.id.widget_next, "افتح التطبيق واختر موقع الصلاة")
-            views.setTextViewText(R.id.widget_gregorian, SimpleDateFormat("d/M/yyyy", Locale("ar")).format(Date()) + " م")
-            views.setTextViewText(R.id.widget_hijri, "— هـ")
+            label(R.id.widget_next, "حدّد موقع\nالصلاة")
+            label(R.id.widget_gregorian, SimpleDateFormat("d/M/yyyy", language).format(Date()) + " م")
+            label(R.id.widget_hijri, "— هـ")
             fields.forEachIndexed { index, field ->
-                views.setTextViewText(field, "${labels[index]}\n—")
+                label(field, "${labels[index]}\n—")
             }
             try {
                 val stored = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
@@ -110,7 +138,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setString(R.id.widget_clock, "setTimeZone", zone.id)
                 val now = System.currentTimeMillis()
                 val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = zone }
-                val timeFormat = SimpleDateFormat("HH:mm", Locale("ar")).apply { timeZone = zone }
+                val timeFormat = SimpleDateFormat("HH:mm", language).apply { timeZone = zone }
                 val today = dateFormat.format(Date(now))
                 val days = calendar.getJSONArray("days")
                 var todayTimes: JSONObject? = null
@@ -132,27 +160,35 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         }
                     }
                 }
-                val gregorianLabel = SimpleDateFormat("d/M/yyyy", Locale("ar")).apply { timeZone = zone }.format(Date(now))
-                val digits = NumberFormat.getIntegerInstance(Locale("ar")).apply { isGroupingUsed = false }
+                val gregorianLabel = SimpleDateFormat("d/M/yyyy", language).apply { timeZone = zone }.format(Date(now))
+                val digits = NumberFormat.getIntegerInstance(language).apply { isGroupingUsed = false }
                 val hijriLabel = hijri?.let {
                     "${digits.format(it.getInt("day"))}/${digits.format(it.getInt("month"))}/${digits.format(it.getInt("year"))} هـ"
                 } ?: "— هـ"
-                views.setTextViewText(R.id.widget_gregorian, "$gregorianLabel م")
-                views.setTextViewText(R.id.widget_hijri, hijriLabel)
+                label(R.id.widget_gregorian, "$gregorianLabel م")
+                label(R.id.widget_hijri, hijriLabel)
                 if (todayTimes == null) {
-                    views.setTextViewText(R.id.widget_next, "افتح أذكار لتحديث مواقيت اليوم")
+                    label(R.id.widget_next, "افتح أذكار لتحديث مواقيت اليوم")
                     return views
                 }
-                fields.forEachIndexed { index, id ->
-                    views.setTextViewText(id,
-                        "${labels[index]}\n${timeFormat.format(Date(todayTimes.getLong(prayers[index])))}")
+                // Sunrise is an astronomical event, not an obligatory prayer.
+                val obligatory = prayers.indices.filter { prayers[it] != "sunrise" }
+                val current = obligatory.lastOrNull { todayTimes.getLong(prayers[it]) <= now } ?: obligatory.last()
+                val upcoming = obligatory[(obligatory.indexOf(current)+1)%obligatory.size]
+                fields.forEachIndexed { index, field ->
+                    val status = when(index) { current -> "الحالية"; upcoming -> "القادمة"; else -> "" }
+                    val color = when(index) { current -> 0xff146454.toInt(); upcoming -> 0xffffd590.toInt(); else -> 0 }
+                    val ink = when(index) { current -> -1; upcoming -> 0xff38250c.toInt(); else -> fg }
+                    val time = FeatureLauncherWidgetProvider.formatDigits(timeFormat.format(Date(todayTimes.getLong(prayers[index]))),config.optString("numerals","arabic"))
+                    type.label(views,field,"${labels[index]}\n$time",(width-4)/6,half,18f,ink,2,true,9f,color)
+                    views.setContentDescription(field,"$status ${labels[index]} $time")
                 }
-                views.setTextViewText(R.id.widget_next, if (nextName != null)
+                label(R.id.widget_next, if (nextName != null)
                     "القادمة: $nextName\n${timeFormat.format(Date(nextTime))}"
                     else "افتح أذكار لتحديث الصلاة القادمة")
-                scheduleRefresh(context, now, nextTime, zone)
+                if(preview==null) scheduleRefresh(context, now, nextTime, zone)
             } catch (_: Exception) {
-                views.setTextViewText(R.id.widget_next, "افتح أذكار لتحديث المواقيت")
+                label(R.id.widget_next, "افتح أذكار لتحديث المواقيت")
             }
             return views
         }

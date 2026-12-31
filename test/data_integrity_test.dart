@@ -1,3 +1,5 @@
+import 'package:azkar/core/utils/app_exception.dart';
+import 'package:azkar/features/content/data/quick_content_library.dart';
 import 'package:azkar/features/content/domain/content_type.dart';
 import 'package:azkar/features/home/data/bismillah_loader.dart';
 import 'package:azkar/features/quran/domain/quran_dataset.dart';
@@ -114,32 +116,29 @@ void main() {
             themeProvider: () => ThemeSettings.defaults,
           );
 
-      await repository('page-one').save(
-        const ContentItem(
-          id: '',
-          type: ContentType.azkar,
-          title: 'صفحة أولى',
-          arabicText: 'ذكر',
+      await expectLater(
+        repository('page-one').save(
+          const ContentItem(
+            id: '',
+            type: ContentType.azkar,
+            arabicText: 'نص غير موجود في المكتبة',
+          ),
         ),
+        throwsA(isA<ValidationException>()),
       );
-      await repository('page-two').save(
-        const ContentItem(
-          id: '',
-          type: ContentType.azkar,
-          title: 'صفحة ثانية',
-          arabicText: 'ذكر آخر',
-        ),
-      );
+      final catalog = await QuickContentLibrary.forType(ContentType.azkar);
+      await repository('page-one').save(catalog[0].createDraft());
+      await repository('page-two').save(catalog[1].createDraft());
 
       expect(
         (await repository('page-one').fetchAll(ContentType.azkar))
             .map((item) => item.title),
-        ['صفحة أولى'],
+        [catalog[0].title],
       );
       expect(
         (await repository('page-two').fetchAll(ContentType.azkar))
             .map((item) => item.title),
-        ['صفحة ثانية'],
+        [catalog[1].title],
       );
       final global = LocalContentRepository(
         databaseProvider: () async => database,
@@ -153,7 +152,7 @@ void main() {
       expect(
         (await repository('page-one').fetchAll(ContentType.azkar))
             .map((item) => item.title),
-        ['صفحة أولى'],
+        [catalog[0].title],
       );
     },
   );

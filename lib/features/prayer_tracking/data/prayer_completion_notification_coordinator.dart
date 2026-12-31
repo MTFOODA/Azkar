@@ -1,3 +1,5 @@
+import '../../prayer_times/domain/prayer_time_models.dart';
+
 import 'dart:async';
 
 import '../../../core/utils/app_logger.dart';
@@ -10,18 +12,22 @@ class PrayerCompletionNotificationCoordinator {
     required PrayerCompletionStateMachine stateMachine,
     required LocalNotificationService notifications,
     required String? Function() currentUserIdProvider,
+    Future<void> Function(PrayerCompletionState)? onPrayed,
   }) => PrayerCompletionNotificationCoordinator._(
     stateMachine,
     notifications,
     currentUserIdProvider,
+    onPrayed,
   );
 
   PrayerCompletionNotificationCoordinator._(
     this._stateMachine,
     this._notifications,
     this._currentUserIdProvider,
+    this._onPrayed,
   );
 
+  final Future<void> Function(PrayerCompletionState)? _onPrayed;
   final PrayerCompletionStateMachine _stateMachine;
   final LocalNotificationService _notifications;
   final String? Function() _currentUserIdProvider;
@@ -72,8 +78,11 @@ class PrayerCompletionNotificationCoordinator {
     final match = RegExp(
       r'^prayer-completion:v1:([a-f0-9]{64}):reminder:([12])$',
     ).firstMatch(event.stableKey);
+    final timed = RegExp(
+      r'^reminder-(?:engine|background):v1:prayer-(?:time|followup):(fajr|dhuhr|asr|maghrib|isha):([0-9]+):([^:]+)$',
+    ).firstMatch(event.stableKey);
     if (action == null ||
-        match == null ||
+        (match == null && timed == null) ||
         event.notificationId !=
             LocalNotificationService.stableNotificationId(
               userId,
@@ -83,11 +92,25 @@ class PrayerCompletionNotificationCoordinator {
       return;
     }
     try {
-      await _stateMachine.handleAction(
-        userId: userId,
-        occurrenceId: match.group(1)!,
-        action: action,
-      );
+      final transition = timed != null
+          ? await _stateMachine.handleTimedAction(
+              userId: userId,
+              prayer: TrackedPrayerX.fromId(timed.group(1)!)!,
+              prayerTime: PrayerTimeZones.localDateTime(
+                DateTime.fromMillisecondsSinceEpoch(int.parse(timed.group(2)!)),
+                Uri.decodeComponent(timed.group(3)!),
+              ),
+              action: action,
+            )
+          : await _stateMachine.handleAction(
+              userId: userId,
+              occurrenceId: match!.group(1)!,
+              action: action,
+            );
+      if (action == PrayerCompletionAction.prayed &&
+          transition.tasbeehEvent != null) {
+        await _onPrayed?.call(transition.state);
+      }
     } on Object catch (error, stackTrace) {
       AppLogger.error(
         'Could not apply a prayer-completion notification action.',

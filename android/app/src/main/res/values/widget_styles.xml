@@ -27,4 +27,10 @@
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:maxLines">2</item>
     </style>
+    <style name="PrayerWidgetImage">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:scaleType">centerInside</item>
+    </style>
 </resources>

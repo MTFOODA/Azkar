@@ -1,3 +1,5 @@
+import 'religious_content_policy.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/design/theme_settings.dart';
@@ -77,6 +79,12 @@ class SupabaseContentRepository implements ContentRepository {
   Future<ContentItem> save(ContentItem item) async {
     try {
       final isExisting = item.id.isNotEmpty && !item.id.startsWith('new-');
+      await ReligiousContentPolicy.verify(
+        item,
+        previous: isExisting && item.type != ContentType.youtube
+            ? await fetchById(item.type, item.id)
+            : null,
+      );
       if (isExisting) {
         var query = _client
             .from(item.type.table)
