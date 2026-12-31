@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import WidgetKit
+import CoreLocation
 
 public class AzkarMobilePlugin: NSObject, FlutterPlugin {
   private var widgetChannel: FlutterMethodChannel?
@@ -9,6 +10,8 @@ public class AzkarMobilePlugin: NSObject, FlutterPlugin {
     let plugin = AzkarMobilePlugin()
     plugin.widgetChannel = FlutterMethodChannel(name: "azkar/home_widget", binaryMessenger: registrar.messenger())
     plugin.installHandler()
+    let heading = FlutterEventChannel(name: "azkar/heading", binaryMessenger: registrar.messenger())
+    heading.setStreamHandler(QiblaHeading())
     registrar.publish(plugin)
   }
   private func installHandler() {
@@ -101,4 +104,50 @@ public class AzkarMobilePlugin: NSObject, FlutterPlugin {
       }
     }
   }
+}
+
+
+// Only the Qibla page subscribes, after the foreground permission flow.
+private final class QiblaHeading: NSObject, FlutterStreamHandler, CLLocationManagerDelegate {
+  private var manager: CLLocationManager?
+  private var emit: FlutterEventSink?
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    stop()
+    let location = CLLocationManager()
+    guard CLLocationManager.headingAvailable(),
+          location.authorizationStatus == .authorizedWhenInUse || location.authorizationStatus == .authorizedAlways else {
+      return FlutterError(code: "heading_unavailable", message: "تعذّر تشغيل البوصلة.", details: nil)
+    }
+    manager = location
+    emit = events
+    location.delegate = self
+    location.headingFilter = 1
+    location.startUpdatingHeading()
+    return nil
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateHeading heading: CLHeading) {
+    guard manager === self.manager, heading.headingAccuracy >= 0 else { return }
+    emit?(heading.trueHeading >= 0 ? heading.trueHeading : heading.magneticHeading)
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    emit?(FlutterError(code: "heading_failed", message: "تعذّرت قراءة البوصلة.", details: nil))
+    stop()
+  }
+
+  private func stop() {
+    manager?.stopUpdatingHeading()
+    manager?.delegate = nil
+    manager = nil
+    emit = nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stop()
+    return nil
+  }
+
+  deinit { stop() }
 }

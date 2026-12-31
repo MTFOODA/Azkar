@@ -1,0 +1,43 @@
+name: iOS app and widgets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/dhikr-sadaqa-1.2.0]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      BYPASS_PERMISSION_LOCATION_ALWAYS: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - name: Build for iPhone without distribution credentials
+        run: |
+          xcodebuild -version
+          flutter pub get
+          flutter build ios --release --no-codesign --no-pub
+      - name: Check bundled widget, privacy manifest, permissions and size
+        run: |
+          set -eu
+          app=build/ios/iphoneos/Runner.app
+          widget="$app/PlugIns/PrayerWidget.appex"
+          test -x "$widget/PrayerWidget"
+          for item in "$app" "$widget"; do
+            plutil -lint "$item/PrivacyInfo.xcprivacy"
+            test "$(plutil -extract CFBundleDisplayName raw "$item/Info.plist")" = 'ذكر و صدقة'
+          done
+          if plutil -p "$app/Info.plist" | grep -E 'NSLocationAlways|"location"|NSCameraUsage|NSMicrophoneUsage'; then exit 1; fi
+          test -z "$(find "$app" -name kernel_blob.bin -print -quit)"
+          du -sh "$app" "$widget" "$app/Frameworks/App.framework/flutter_assets"

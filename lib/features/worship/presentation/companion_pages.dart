@@ -399,7 +399,7 @@ class _QiblaState extends ConsumerState<QiblaPage> with WidgetsBindingObserver {
           issue = null;
         });
         const unavailable = 'تعذّرت قراءة حساس البوصلة على هذا الجهاز.';
-        if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+        if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) {
           fail(unavailable);
           return;
         }

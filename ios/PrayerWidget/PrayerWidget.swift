@@ -129,7 +129,7 @@ struct PrayerWidgetView: View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) {
         Image("AzkarLogo").resizable().scaledToFit().frame(width: 20, height: 20)
-        Text(entry.calendar?.location ?? "أذكار • مواقيت الصلاة")
+        Text("مواقيت الصلاة")
           .font(.subheadline).lineLimit(1)
       }
       Text(entry.calendarDates).font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.8)
@@ -139,22 +139,22 @@ struct PrayerWidgetView: View {
             .font(.subheadline).foregroundColor(widgetGold)
         }
         if family == .systemSmall {
-          Text("افتح أذكار لمتابعة الصلاة").font(.caption)
+          Text("اضغط لمتابعة الصلاة").font(.caption)
         } else {
           HStack {
             ForEach(0..<prayerIDs.count, id: \.self) { index in
               VStack(spacing: 6) {
-                Text(prayerLabels[index]).font(.caption)
+                Text(prayerLabels[index]).font(.caption).lineLimit(1).minimumScaleFactor(0.72)
                 if let epoch = today.times[prayerIDs[index]] {
                   Text(entry.formatted(Date(timeIntervalSince1970: epoch / 1000)))
-                    .font(.caption).monospacedDigit()
+                    .font(.caption).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }
               }.frame(maxWidth: .infinity)
             }
           }
         }
       } else {
-        Text("افتح أذكار واختر موقع الصلاة لتحديث المواقيت")
+        Text("افتح «ذكر و صدقة» واختر موقع الصلاة لتحديث المواقيت")
           .font(.subheadline).foregroundColor(widgetGold)
       }
     }
@@ -178,7 +178,7 @@ struct AzkarPrayerWidget: Widget {
     StaticConfiguration(kind: "AzkarPrayerWidget", provider: PrayerTimelineProvider()) {
       PrayerWidgetView(entry: $0)
     }
-    .configurationDisplayName("أذكار • مواقيت الصلاة")
+    .configurationDisplayName("ذكر و صدقة • مواقيت الصلاة")
     .description("مواقيت اليوم والصلاة القادمة حسب موقع الصلاة المحفوظ")
     .supportedFamilies([.systemSmall, .systemMedium])
   }
@@ -240,10 +240,10 @@ struct RemembranceWidgetView: View {
   private var content: some View {
     VStack(spacing: 8) {
       HStack {
-        Text(card?.title ?? "أذكار • دعاء وإهداء").font(.caption).foregroundColor(widgetGold)
+        Text(card?.title ?? "ذكر و صدقة • دعاء وإهداء").font(.caption).foregroundColor(widgetGold)
         Spacer()
       }
-      Text(card?.text ?? "افتح أذكار لتحديث الأذكار والإهداءات المنشورة")
+      Text(card?.text ?? "افتح «ذكر و صدقة» لتحديث الأذكار والإهداءات المنشورة")
         .font(.body).minimumScaleFactor(0.6).multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -260,7 +260,7 @@ struct AzkarRemembranceWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "AzkarRemembranceWidget", provider: RemembranceTimeline()) {
       RemembranceWidgetView(entry: $0)
-    }.configurationDisplayName("أذكار • دعاء وإهداء")
+    }.configurationDisplayName("ذكر و صدقة • دعاء وإهداء")
       .description("أذكار وأدعية وإهداءات متجدّدة")
       .supportedFamilies([.systemMedium])
   }

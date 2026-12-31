@@ -5,9 +5,11 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>ar</string>
+	<key>CFBundleLocalizations</key>
+	<array><string>ar</string></array>
 	<key>CFBundleDisplayName</key>
-	<string>AZKAR | أذكار</string>
+	<string>ذكر و صدقة</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +17,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>AZKAR</string>
+	<string>ذكر و صدقة</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -36,11 +38,11 @@
 		</dict>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AZKAR can use your approximate location to calculate prayer times when you request it.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>AZKAR updates prayer reminders for your current place while travelling when you allow background location.</string>
+	<string>نستخدم موقعك أثناء فتح التطبيق لتحديد اتجاه القبلة وحساب مواقيت الصلاة في منطقتك.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
 	<key>UIBackgroundModes</key>
-	<array><string>fetch</string><string>location</string></array>
+	<array><string>fetch</string></array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array><string>com.azkar.azkar.refresh-reminders</string></array>
 	<key>UIApplicationSceneManifest</key>
