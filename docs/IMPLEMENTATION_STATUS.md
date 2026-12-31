@@ -1,5 +1,9 @@
 # Implementation Status
 
+## ذكر و صدقة · 1.2.0
+
+The [release overview](../README.md) supersedes the historical entries below. The web and Android builds use Arabic branding, localized account messages and a shared release URL. The iOS build checks the app and WidgetKit extension. See the [iPhone release checklist](IOS_RELEASE.md) for signing, permissions and pending store checks.
+
 Last updated: 2026-12-31
 
 ## Daily worship and Mushaf refinement, 2026-12-31 evening

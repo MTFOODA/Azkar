@@ -1,3 +1,4 @@
+import '../../mobile_platform/domain/mobile_runtime.dart';
 import '../../tasbeeh/data/electronic_tasbeeh_store.dart';
 import '../data/widget_snapshot_refresh.dart';
 import '../../home/presentation/home_page.dart';
@@ -107,6 +108,8 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
   @override
   Widget build(BuildContext context) {
     final layout = ref.watch(inAppWidgetLayoutProvider);
+    final runtime = ref.watch(mobileRuntimeProvider);
+    if (!runtime.isNativeMobile) return _inAppTab(layout);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -121,7 +124,13 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
       ),
       body: TabBarView(
         controller: _tabs,
-        children: [_inAppTab(layout), _launcherTab()],
+        children: [
+          _inAppTab(layout),
+          if (runtime.platform == MobileRuntimePlatform.ios)
+            _appleWidgets()
+          else
+            _launcherTab(),
+        ],
       ),
     );
   }
@@ -200,6 +209,38 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
     );
   }
 
+  Widget _appleWidgets() => ListView(
+    padding: const EdgeInsets.all(AppPalette.spaceMd),
+    children: [
+      const Text(
+        'اضغط مطوّلًا على مساحة فارغة من الشاشة الرئيسية، ثم اختر تحرير وإضافة أداة. ابحث عن «ذكر و صدقة» واختر الأداة والمقاس المناسبين.',
+      ),
+      const SizedBox(height: AppPalette.spaceMd),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.schedule_rounded),
+          title: const Text('مواقيت الصلاة'),
+          subtitle: const Text(
+            'اضبط موقع الصلاة لعرض مواقيت اليوم والصلاة القادمة.',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/worship/location'),
+        ),
+      ),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.volunteer_activism_outlined),
+          title: const Text('دعاء وإهداء'),
+          subtitle: const Text(
+            'اختر الأذكار والأدعية والإهداءات التي تريد عرضها.',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/worship/widget'),
+        ),
+      ),
+    ],
+  );
+
   Widget _launcherTab() => ListView(
     padding: const EdgeInsets.all(AppPalette.spaceMd),
     children: [
@@ -253,7 +294,7 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
           }
           return Column(
             children: [
-              for (final instance in instances)
+              for (final (index, instance) in instances.indexed)
                 Builder(
                   builder: (context) {
                     final id = (instance['id'] as num).toInt();
@@ -268,7 +309,7 @@ class _WidgetSettingsPageState extends ConsumerState<WidgetSettingsPage>
                     return Card(
                       child: ListTile(
                         title: Text(spec.title),
-                        subtitle: Text('نسخة $id'),
+                        subtitle: Text('النسخة ${index + 1}'),
                         onTap: configurable
                             ? null
                             : () => context.push(

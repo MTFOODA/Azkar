@@ -1,3 +1,5 @@
+import '../../mobile_platform/domain/mobile_runtime.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -190,7 +192,12 @@ class _RemembranceWidgetSettingsPageState
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      if (supported)
+                      if (ref.watch(mobileRuntimeProvider).platform ==
+                          MobileRuntimePlatform.ios)
+                        const Text(
+                          'من قائمة الأدوات على الشاشة الرئيسية، اختر «ذكر و صدقة» ثم «دعاء وإهداء».',
+                        )
+                      else if (supported)
                         FilledButton.icon(
                           key: const ValueKey('add-remembrance-widget'),
                           onPressed: _busy || !signedIn || _error != null

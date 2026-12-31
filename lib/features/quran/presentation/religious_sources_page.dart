@@ -21,7 +21,7 @@ class ReligiousSourcesPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.open_in_new),
           title: const Text('مشروع تنزيل وشروط الاستخدام'),
-          subtitle: const Text('tanzil.net/pub/download/index.php'),
+          subtitle: const Text('النص العثماني وشروط نشره'),
           onTap: () =>
               launchUrl(Uri.parse('https://tanzil.net/pub/download/index.php')),
         ),
@@ -35,14 +35,14 @@ class ReligiousSourcesPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.open_in_new),
           title: const Text('طرق حساب الصلاة لدى خدمة الأذان'),
-          subtitle: const Text('api.aladhan.com/v1/methods'),
+          subtitle: const Text('تعرّف على طرق تحديد أوقات الصلاة'),
           onTap: () =>
-              launchUrl(Uri.parse('https://api.aladhan.com/v1/methods')),
+              launchUrl(Uri.parse('https://aladhan.com/calculation-methods')),
         ),
         ListTile(
           leading: const Icon(Icons.open_in_new),
           title: const Text('الهيئة المصرية العامة للمساحة'),
-          subtitle: const Text('esa.gov.eg/praytimes.aspx'),
+          subtitle: const Text('اطّلع على جدول المواقيت الرسمي'),
           onTap: () =>
               launchUrl(Uri.parse('https://www.esa.gov.eg/praytimes.aspx')),
         ),

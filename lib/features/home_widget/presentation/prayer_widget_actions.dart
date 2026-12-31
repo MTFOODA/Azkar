@@ -1,3 +1,5 @@
+import '../../mobile_platform/domain/mobile_runtime.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,12 +53,18 @@ class _PrayerWidgetActionsState extends ConsumerState<PrayerWidgetActions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.icon(
-          key: const ValueKey('add-prayer-widget'),
-          onPressed: _busy || !signedIn ? null : () => _update(pin: true),
-          icon: const Icon(Icons.add_to_home_screen),
-          label: const Text('إضافة مواقيت الصلاة إلى الشاشة الرئيسية'),
-        ),
+        if (ref.watch(mobileRuntimeProvider).platform ==
+            MobileRuntimePlatform.ios)
+          const Text(
+            'لإضافة المواقيت، افتح قائمة الأدوات من الشاشة الرئيسية واختر «ذكر و صدقة» ثم «مواقيت الصلاة».',
+          )
+        else
+          FilledButton.icon(
+            key: const ValueKey('add-prayer-widget'),
+            onPressed: _busy || !signedIn ? null : () => _update(pin: true),
+            icon: const Icon(Icons.add_to_home_screen),
+            label: const Text('إضافة مواقيت الصلاة إلى الشاشة الرئيسية'),
+          ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           key: const ValueKey('refresh-prayer-widget'),

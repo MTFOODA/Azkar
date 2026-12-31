@@ -104,3 +104,16 @@ key.properties
 /AZKAR_FINAL_DEPLOYMENT_REPORT.md
 /AZKAR_PRODUCTION_INTEGRATION_REPORT.md
 /AZKAR_RELEASE_READINESS_REPORT.md
+
+# Generated plugin state. The root application's dependency lock stays tracked.
+/packages/*/android/.gradle/
+/packages/*/pubspec.lock
+
+# Raw phone captures can contain private notifications. Publish reviewed frames only.
+/docs/recordings/
+/docs/screenshots/*
+!/docs/screenshots/android/
+/docs/screenshots/android/*
+!/docs/screenshots/android/release-tafsir.png
+!/docs/screenshots/android/release-worship-preview.png
+!/docs/screenshots/android/release-widget-list.png
