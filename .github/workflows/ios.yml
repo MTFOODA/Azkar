@@ -25,6 +25,8 @@ jobs:
           cache: true
       - name: Build for iPhone without distribution credentials
         run: |
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          test -d "$DEVELOPER_DIR"
           xcodebuild -version
           flutter pub get
           flutter build ios --release --no-codesign --no-pub
