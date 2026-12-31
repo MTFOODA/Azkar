@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.1.1',
-    [int]$VersionCode = 6,
+    [string]$Version = '1.1.2',
+    [int]$VersionCode = 7,
     [string]$BuildTools = "$env:LOCALAPPDATA\Android\sdk\build-tools\36.0.0"
 )
 $ErrorActionPreference = 'Stop'

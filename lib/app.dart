@@ -284,6 +284,11 @@ class _AzkarAppState extends ConsumerState<AzkarApp>
       }
       if (!mounted || ref.read(accountSessionProvider)?.id != userId) return;
       final permission = await Geolocator.checkPermission();
+      if (!mounted ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          ref.read(accountSessionProvider)?.id != userId) {
+        return;
+      }
       if (_positionSubscription == null &&
           (permission == LocationPermission.whileInUse ||
               permission == LocationPermission.always)) {

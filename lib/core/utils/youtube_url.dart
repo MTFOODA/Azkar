@@ -98,9 +98,6 @@ class YoutubeUrl {
     return YoutubeVideoRef(videoId: videoId, startAt: _parseStart(uri));
   }
 
-  /// Convenience accessor used across the app.
-  static String? extractVideoId(String? input) => parse(input)?.videoId;
-
   static bool isValid(String? input) => parse(input) != null;
 
   static Duration? _parseStart(Uri uri) {
@@ -133,9 +130,6 @@ class YoutubeUrl {
 
   static String watchUrl(String videoId) =>
       'https://www.youtube.com/watch?v=$videoId';
-
-  static String privacyEmbedUrl(String videoId) =>
-      'https://www.youtube-nocookie.com/embed/$videoId';
 
   /// Thumbnail served by YouTube's image CDN (no cookies, no player JS).
   static String thumbnailUrl(String videoId) =>

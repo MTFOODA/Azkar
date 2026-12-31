@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../utils/app_logger.dart';
@@ -67,13 +66,5 @@ class ArabicFontLoader {
     } finally {
       _inFlight.remove(spec.id);
     }
-  }
-
-  /// Test/utility hook to forget cached state.
-  @visibleForTesting
-  static void resetForTesting() {
-    _inFlight.clear();
-    _loaded.clear();
-    _failed.clear();
   }
 }

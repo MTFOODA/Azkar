@@ -75,7 +75,7 @@ $validPublicUrl = [Uri]::TryCreate(
         [string]::IsNullOrEmpty($publicUri.AbsolutePath)) -and
     $publicUri.GetLeftPart([UriPartial]::Authority) -eq
         'https://azkar-sadaqa.mtfooda.workers.dev'
-$expectedApkUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.1/AZKAR-v1.1.1-android.apk'
+$expectedApkUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.2/AZKAR-v1.1.2-android.apk'
 
 $problems = New-Object System.Collections.Generic.List[string]
 if (-not $validSupabaseUrl) {
@@ -94,7 +94,7 @@ if (-not $validPublicUrl) {
     $problems.Add('PUBLIC_BASE_URL must be https://azkar-sadaqa.mtfooda.workers.dev without a path, query, or fragment.')
 }
 if ([string]$config.AZKAR_ANDROID_APK_URL -cne $expectedApkUrl) {
-    $problems.Add('AZKAR_ANDROID_APK_URL must use the published v1.1.1 Android release asset.')
+    $problems.Add('AZKAR_ANDROID_APK_URL must use the published v1.1.2 Android release asset.')
 }
 if ($problems.Count -gt 0) {
     throw ('Production configuration is not ready: ' + ($problems -join ' '))

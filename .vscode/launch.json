@@ -2,15 +2,15 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "AZKAR — Android (Supabase Development)",
+      "name": "AZKAR — Android (compact)",
       "request": "launch",
       "type": "dart",
+      "debuggerType": "dart",
+      "templateFor": "lib/main.dart",
       "cwd": "${workspaceFolder}",
       "program": "lib/main.dart",
-      "preLaunchTask": "AZKAR: Verify Supabase Development Configuration",
-      "toolArgs": [
-        "--dart-define-from-file=config/dev.json"
-      ]
+      "preLaunchTask": "AZKAR: Install compact build on development phone",
+      "console": "debugConsole"
     },
     {
       "name": "AZKAR — Web (Supabase Development)",

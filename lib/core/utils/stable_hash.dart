@@ -22,10 +22,4 @@ class StableHash {
     }
     return hash.toRadixString(16).padLeft(8, '0');
   }
-
-  /// Hashes a normalised version of [input].
-  static String ofNormalized(
-    String input,
-    String Function(String) normalizer,
-  ) => fingerprint(normalizer(input));
 }

@@ -12,34 +12,13 @@ class ArabicTextUtils {
     '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\uFEFF]',
   );
 
-  static final RegExp _arabicLetters = RegExp(
-    '[\\u0600-\\u06FF\\u0750-\\u077F]',
-  );
   static final RegExp _whitespaceRun = RegExp(r'\s+');
   static final RegExp _arabicIndicDigits = RegExp('[\\u0660-\\u0669]');
-
-  /// True when [text] contains at least one Arabic character.
-  static bool containsArabic(String text) => _arabicLetters.hasMatch(text);
-
-  /// True when the ratio of Arabic letters is at least [threshold].
-  static bool isMostlyArabic(String text, {double threshold = 0.5}) {
-    final nonSpace = text.replaceAll(_whitespaceRun, '');
-    if (nonSpace.isEmpty) return false;
-    final runes = nonSpace.runes.toList(growable: false);
-    final arabic = runes
-        .where((rune) => _arabicLetters.hasMatch(String.fromCharCode(rune)))
-        .length;
-    return arabic / runes.length >= threshold;
-  }
 
   /// Removes diacritics only. Used for display options and search — never for
   /// persisting content.
   static String stripDiacritics(String text) =>
       text.replaceAll(_diacritics, '');
-
-  /// Counts the diacritic marks in [text] (used by the admin Quran validator to
-  /// warn when a verse was pasted without its vowel marks).
-  static int diacriticCount(String text) => _diacritics.allMatches(text).length;
 
   /// Collapses every whitespace run (including non-breaking spaces) into a
   /// single space and trims the ends.
@@ -87,18 +66,6 @@ class ArabicTextUtils {
       result = result.replaceAll(western[i], indic[i]);
     }
     return result;
-  }
-
-  /// Formats a Tasbeeh counter value with thousands separators.
-  static String formatCounter(int value) {
-    final negative = value < 0;
-    final digits = value.abs().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(digits[i]);
-    }
-    return negative ? '-$buffer' : buffer.toString();
   }
 
   /// Number of words in [text] (Arabic-aware, diacritics insensitive).

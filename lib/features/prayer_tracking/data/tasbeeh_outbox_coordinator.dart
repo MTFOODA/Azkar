@@ -7,11 +7,13 @@ class TasbeehOutboxCoordinator {
   TasbeehOutboxCoordinator({
     required this._stateMachine,
     required this._consumer,
+    required this._canNotify,
     required this._currentUserIdProvider,
   });
 
   final PrayerCompletionStateMachine _stateMachine;
   final Future<void> Function(PrayerCompletionTasbeehEvent event) _consumer;
+  final Future<bool> Function() _canNotify;
   final String? Function() _currentUserIdProvider;
   StreamSubscription<PrayerCompletionTasbeehEvent>? _subscription;
 
@@ -25,6 +27,11 @@ class TasbeehOutboxCoordinator {
   Future<void> reconcilePending(String userId) async {
     if (_currentUserIdProvider()?.trim() != userId) return;
     try {
+      // Leave the outbox intact until permission is granted. The consumer
+      // discards stale events when we next resume.
+      if (!await _canNotify() || _currentUserIdProvider()?.trim() != userId) {
+        return;
+      }
       await _stateMachine.deliverPendingTasbeehEvents(
         userId: userId,
         consumer: _consumer,

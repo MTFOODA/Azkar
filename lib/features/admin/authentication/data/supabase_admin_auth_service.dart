@@ -1,7 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/config/app_config.dart';
-import '../../../../core/utils/app_exception.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../domain/admin_auth_service.dart';
 
@@ -31,7 +30,7 @@ class SupabaseAdminAuthService implements AdminAuthService {
         return null;
       }
       try {
-        final session = await _loadProfile(state.session!.user);
+        final session = await _lookupProfile(state.session!.user);
         _cached = session;
         return session;
       } catch (error, stackTrace) {
@@ -46,23 +45,13 @@ class SupabaseAdminAuthService implements AdminAuthService {
     final user = _client.auth.currentUser;
     if (user == null) return null;
     try {
-      final session = await _loadProfile(user);
+      final session = await _lookupProfile(user);
       _cached = session;
       return session;
     } catch (error, stackTrace) {
       AppLogger.warning('Admin session restore failed', error, stackTrace);
       return null;
     }
-  }
-
-  Future<AdminSession> _loadProfile(User user) async {
-    final session = await _lookupProfile(user);
-    if (session == null) {
-      throw const NotAuthorizedException(
-        messageAr: 'هذا الحساب لا يملك صلاحية إدارية على الموقع.',
-      );
-    }
-    return session;
   }
 
   Future<AdminSession?> _lookupProfile(User user) async {

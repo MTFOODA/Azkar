@@ -133,33 +133,6 @@ class LocalNotificationService {
     }
   }
 
-  Future<List<NotificationActionEvent>> takePendingActions(
-    String accountId,
-  ) async {
-    _requireActiveAccount(accountId);
-    final fingerprint = accountFingerprint(accountId);
-    final ready = _pendingActions
-        .where(
-          (event) =>
-              event.accountFingerprint == fingerprint &&
-              _isValidEventForAccount(event, accountId),
-        )
-        .toList(growable: false);
-    if (_pendingActions.any(
-      (event) =>
-          event.accountFingerprint == fingerprint &&
-          !_isValidEventForAccount(event, accountId),
-    )) {
-      AppLogger.warning(
-        'Discarded a queued notification action with an inconsistent identifier.',
-      );
-    }
-    _pendingActions.removeWhere(
-      (event) => event.accountFingerprint == fingerprint,
-    );
-    return ready;
-  }
-
   Future<int> schedule(LocalNotificationRequest request) async {
     _requireActiveAccount(request.accountId);
     if (!isSupported) {

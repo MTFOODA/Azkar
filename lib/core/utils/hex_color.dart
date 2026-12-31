@@ -56,10 +56,6 @@ class HexColor {
         : dark;
   }
 
-  /// Converts a colour to a CSS `rgb()` value (used by the web meta/theme
-  /// integration).
-  static String toCss(Color color) => format(color);
-
   static Color _flatten(Color foreground, Color background) {
     if (foreground.a >= 1.0) return foreground;
     return Color.alphaBlend(foreground, background);

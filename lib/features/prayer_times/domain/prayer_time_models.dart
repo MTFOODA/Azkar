@@ -219,7 +219,6 @@ class PrayerMonth {
 
   String get cacheId => '$year-${month.toString().padLeft(2, '0')}';
 
-  bool containsDate(DateTime date) => date.year == year && date.month == month;
 }
 
 class PrayerHijriDate {
@@ -495,8 +494,6 @@ class PrayerTimeZones {
     return timezone.TZDateTime.from(instant, location(timezoneId));
   }
 }
-
-String formatPrayerWallTime(timezone.TZDateTime time) => _formatWallTime(time);
 
 int readPrayerJsonInt(Object? value) => _readInt(value);
 

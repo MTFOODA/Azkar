@@ -2,6 +2,28 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "AZKAR: Install compact build on development phone",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\scripts\\android_phone.ps1",
+        "-Action", "Install"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "AZKAR: Android logs (app only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\scripts\\android_phone.ps1",
+        "-Action", "Logs"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "AZKAR: Verify Supabase Development Configuration",
       "type": "process",
       "command": "powershell.exe",

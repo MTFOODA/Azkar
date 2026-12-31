@@ -64,7 +64,7 @@ class AboutDeveloperPage extends StatelessWidget {
                             : 'تحميل نسخة أندرويد',
                       ),
                     ),
-                    if (_androidVersion == '1.1.1' &&
+                    if (_androidVersion == '1.1.2' &&
                         AppConfig.androidApkDownloadUri?.host == 'github.com')
                       ExpansionTile(
                         title: Text(

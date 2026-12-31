@@ -49,7 +49,8 @@ android {
     // Direct APK distribution. Compress JNI payloads for the universal download.
     // Per-ABI APKs keep libraries mmap-ready to minimize installed storage.
     packaging {
-        jniLibs.useLegacyPackaging = !project.hasProperty("split-per-abi")
+        jniLibs.useLegacyPackaging = !project.hasProperty("split-per-abi") &&
+            gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
     }
 
     signingConfigs {

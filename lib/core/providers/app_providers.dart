@@ -27,8 +27,6 @@ import '../../features/content/data/content_repository.dart';
 import '../../features/content/data/content_homepage_lifecycle.dart';
 import '../../features/content/data/local_content_repository.dart';
 import '../../features/content/data/supabase_content_repository.dart';
-import '../../features/content/domain/content_item.dart';
-import '../../features/content/domain/content_type.dart';
 import '../../features/home/data/homepage_repository.dart';
 import '../../features/home/data/local_homepage_repository.dart';
 import '../../features/home/data/supabase_homepage_repository.dart';
@@ -228,7 +226,11 @@ final tasbeehEventNotificationConsumerProvider =
 final tasbeehOutboxCoordinatorProvider = Provider<TasbeehOutboxCoordinator>((
   ref,
 ) {
+  final notifications = ref.watch(localNotificationServiceProvider);
   final coordinator = TasbeehOutboxCoordinator(
+    canNotify: () async =>
+        await notifications.permissionState() ==
+        NotificationPermissionState.granted,
     stateMachine: ref.watch(prayerCompletionStateMachineProvider),
     consumer: ref.watch(tasbeehEventNotificationConsumerProvider).handle,
     currentUserIdProvider: () => ref.read(localUserIdProvider),
@@ -474,20 +476,6 @@ final publicMemorialLayoutProvider =
       );
       return cards;
     }, dependencies: [pageHomepageRepositoryProvider]);
-
-final pagePublishedContentProvider =
-    FutureProvider.family<
-      List<ContentItem>,
-      ({String pageId, ContentType type})
-    >((ref, key) async {
-      final items = await ref
-          .watch(pageContentRepositoryProvider(key.pageId))
-          .fetchPublished(key.type);
-      await ArabicFontLoader.ensureAll(
-        items.map((item) => item.style.fontFamily),
-      );
-      return items;
-    }, dependencies: [pageContentRepositoryProvider]);
 
 final accountAuthServiceProvider = Provider<AccountAuthService>((ref) {
   final client = ref.watch(supabaseClientProvider);

@@ -83,20 +83,8 @@ class LocalReminderSchedulingEngine {
         stackTrace,
       );
     }
-    if (!notifications.isSupported) {
-      return const ReminderScheduleReport(
-        scheduledCount: 0,
-        cancelledCount: 0,
-        skippedForCapacity: 0,
-        prayerTimesAvailable: false,
-        notificationPermissionGranted: false,
-      );
-    }
     if (await notifications.permissionState() !=
         NotificationPermissionState.granted) {
-      AppLogger.warning(
-        'Reminder schedules were left unchanged because notification permission is not granted.',
-      );
       return const ReminderScheduleReport(
         scheduledCount: 0,
         cancelledCount: 0,
@@ -344,14 +332,6 @@ class LocalReminderSchedulingEngine {
   }) async {
     _validateUser(userId);
     await locationStore.saveDeviceLocation(userId: userId, location: location);
-    return reconcile(userId);
-  }
-
-  Future<ReminderScheduleReport> clearDeviceLocationAndReconcile(
-    String userId,
-  ) async {
-    _validateUser(userId);
-    await locationStore.clearDeviceLocation(userId);
     return reconcile(userId);
   }
 

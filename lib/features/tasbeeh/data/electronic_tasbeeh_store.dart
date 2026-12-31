@@ -207,21 +207,6 @@ class ElectronicTasbeehStore {
     });
   }
 
-  /// Arabic documentation: يطبق أمر ويدجت ذا معرّف ثابت مرة واحدة داخل معاملة.
-  Future<bool> incrementFromWidget(
-    DateTime date,
-    String dhikrId,
-    String externalEventId,
-  ) async {
-    final eventId = externalEventId.trim();
-    if (eventId.isEmpty || eventId.length > 128) {
-      throw ArgumentError.value(externalEventId, 'externalEventId');
-    }
-    return (await applyWidgetActions([
-      {'id': eventId, 'at': date.millisecondsSinceEpoch, 'dhikrId': dhikrId},
-    ])).isNotEmpty;
-  }
-
   /// Acknowledge only committed events. Selection events never add a bead.
   Future<List<String>> applyWidgetActions(
     Iterable<Map<String, Object?>> actions,
@@ -304,26 +289,6 @@ class ElectronicTasbeehStore {
       }
       return [for (final d in active) (counts[d.$1] ?? 0, total)];
     });
-  }
-
-  /// Arabic documentation: يعيد عداد الذكر والمجموع بعد تطبيق خطّي التصفير.
-  Future<(int, int)> readCounts(DateTime date, String dhikrId) async {
-    final db = await _databaseProvider();
-    final day = _day(date);
-    final dhikrBaseline = await _meta.record('dhikr:$day:$dhikrId').get(db);
-    final totalBaseline = await _meta.record('total:$day').get(db);
-    final dhikrStart = (dhikrBaseline?['sequence'] as num?)?.toInt() ?? 0;
-    final totalStart = (totalBaseline?['sequence'] as num?)?.toInt() ?? 0;
-    var dhikrCount = 0;
-    var total = 0;
-    for (final row in await _events.find(db)) {
-      final event = row.value;
-      if (event['date'] != day) continue;
-      final sequence = (event['sequence'] as num).toInt();
-      if (sequence > totalStart) total++;
-      if (event['dhikr'] == dhikrId && sequence > dhikrStart) dhikrCount++;
-    }
-    return (dhikrCount, total);
   }
 
   /// Arabic documentation: يصفر الذكر الحالي ظاهرياً مع إبقاء أحداثه التاريخية.

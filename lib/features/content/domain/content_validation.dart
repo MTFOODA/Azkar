@@ -1,4 +1,3 @@
-import '../../../core/utils/arabic_text_utils.dart';
 import '../../../core/utils/youtube_url.dart';
 import 'content_item.dart';
 import 'content_type.dart';
@@ -117,9 +116,6 @@ class ContentValidation {
         lower.contains('onerror=') ||
         lower.contains('<img');
   }
-
-  static int diacriticWarningThreshold(String text) =>
-      ArabicTextUtils.diacriticCount(text);
 
   static void _validateQuran(
     ContentItem item,

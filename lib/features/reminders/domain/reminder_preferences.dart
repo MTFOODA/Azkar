@@ -205,11 +205,6 @@ class ReminderPreferences {
     return serialized;
   }
 
-  String get canonicalJson => _canonicalJsonEncode(toJson());
-
-  bool hasSameValues(ReminderPreferences other) =>
-      canonicalJson == other.canonicalJson;
-
   bool hasSameSyncedValues(ReminderPreferences other) =>
       _canonicalJsonEncode(_toSyncedJson()) ==
       _canonicalJsonEncode(other._toSyncedJson());

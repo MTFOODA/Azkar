@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -215,43 +214,13 @@ Future<bool> runBackgroundReminderRefresh() async {
       allowManualLocation: false,
     );
     final storedLocation = snapshot['location'];
-    PrayerLocation? location = storedLocation is Map
+    final location = storedLocation is Map
         ? PrayerLocation.coordinates(
             latitude: (storedLocation['latitude'] as num).toDouble(),
             longitude: (storedLocation['longitude'] as num).toDouble(),
           )
         : null;
-    var moved = false;
-    try {
-      if (await Geolocator.checkPermission() == LocationPermission.always &&
-          await Geolocator.isLocationServiceEnabled()) {
-        final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.low,
-            timeLimit: Duration(seconds: 12),
-          ),
-        );
-        if (location == null ||
-            Geolocator.distanceBetween(
-                  location.latitude!,
-                  location.longitude!,
-                  position.latitude,
-                  position.longitude,
-                ) >=
-                2000) {
-          location = PrayerLocation.coordinates(
-            latitude: position.latitude,
-            longitude: position.longitude,
-          );
-          moved = true;
-        }
-      }
-    } on Object catch (error) {
-      AppLogger.warning(
-        'Background location is unavailable; keeping the last authorized location.',
-        error,
-      );
-    }
+    // Use the last authorized foreground fix without polling GPS in the background.
     if (location != null) {
       await locationStore.saveDeviceLocation(
         userId: userId,
@@ -259,7 +228,7 @@ Future<bool> runBackgroundReminderRefresh() async {
       );
     }
     final cache = LocalPrayerCalendarCache(databaseProvider: () async => db);
-    if (!moved && location != null) {
+    if (location != null) {
       for (final rawCalendar in (snapshot['calendars'] as List? ?? [])) {
         final calendar = PrayerCalendar.fromJson(
           Map<String, dynamic>.from(rawCalendar as Map),

@@ -5,7 +5,10 @@ import android.content.Intent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.hardware.*
+import java.io.File
+import kotlin.concurrent.thread
 import io.flutter.plugin.common.EventChannel
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -21,6 +24,23 @@ class MainActivity : FlutterActivity() {
     }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // An in-place update from flutter run keeps the extracted JIT snapshots.
+        // AOT builds use the packaged native libraries. Never touch app documents.
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
+            val data = applicationInfo.dataDir
+            thread(name = "azkar-debug-assets", isDaemon = true) {
+                try {
+                    val extracted = File(File(data).canonicalFile, "app_flutter/flutter_assets")
+                    if (!extracted.isDirectory || extracted.canonicalFile != extracted) return@thread
+                    for (name in listOf("kernel_blob.bin", "isolate_snapshot_data", "vm_snapshot_data")) {
+                        val snapshot = File(extracted, name)
+                        if (snapshot.isFile) snapshot.delete()
+                    }
+                } catch (_: java.io.IOException) {
+                    // Best effort only. A later start can retry when storage is available.
+                }
+            }
+        }
         getSharedPreferences(FeatureLauncherWidgetProvider.ACTION_QUEUE_STORE,0)
             .registerOnSharedPreferenceChangeListener(actionsChanged)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger,"azkar/heading").setStreamHandler(heading)

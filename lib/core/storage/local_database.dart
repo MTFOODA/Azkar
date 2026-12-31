@@ -25,18 +25,6 @@ class LocalDatabase {
   static Future<Database> instance() =>
       _instance ??= openLocalDatabase(databaseName);
 
-  /// Overrides the database for tests.
-  static void overrideForTesting(Database? database) {
-    _instance = database == null ? null : Future<Database>.value(database);
-  }
-
-  static Future<void> close() async {
-    final pending = _instance;
-    _instance = null;
-    if (pending == null) return;
-    final database = await pending;
-    await database.close();
-  }
 }
 
 /// Store names used inside the visitor database.

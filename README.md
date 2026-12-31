@@ -132,11 +132,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_android_dev.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_web_dev.ps1
 ```
 
-For F5, select **AZKAR — Android (Supabase Development)** or
-**AZKAR — Web (Supabase Development)**. Plain `flutter run` does not inherit
-VS Code launch arguments; pass `--dart-define-from-file=config/dev.json` or use
-the scripts above. The Android script checks the configuration and connected
-devices, then lets you select a device when more than one is available.
+### Android on Windows
+
+Select **AZKAR — Android (compact)** for F5. The Run and Debug links in
+`lib/main.dart` use the same launch template. Connect one physical Android
+phone. The pre-launch task uses `config/production.json`, builds release code
+for each ABI, selects the matching APK and signs a private copy under
+`build/local-phone` with the default Android development key. It requires the
+release build setup and Android build tools 36.0.0. A signature mismatch stops
+the update without removing the installed app.
+
+The Dart console follows Flutter and crash messages from the app UID.
+Use **AZKAR: Android logs (app only)** for full native logs. The compact
+configuration has no hot reload or Flutter breakpoints. The Android development
+script above still supports hot reload with `config/dev.json`, which installs a
+larger debug build. Reopen the compact build to clear extracted JIT snapshots.
+For the web choose **AZKAR — Web (Supabase Development)**.
 
 Demo Mode stores content locally and is not an authentication or production
 security boundary. Missing Supabase configuration now shows a startup error
@@ -192,10 +203,10 @@ Subsequent successful production runs are recorded in
 
 The production workflow is prepared at
 `.github/workflows/deploy-worker.yml`. It pins Flutter 3.47.7 and Wrangler
-4.156.0, runs analysis and tests, compiles Flutter Web into `build/web`, checks
+4.156.0, runs analysis and a web build, compiles Flutter Web into `build/web`, checks
 the compiled output, and deploys the existing Worker with SPA fallback after
 approval through the protected GitHub `production` environment. Pull requests
-run analysis and tests; only `main` can deploy. The Android download targets the signed v1.1.1 release. Native widget changes
+run analysis and a web build; only `main` can deploy. The Android download targets the signed v1.1.2 release. Native widget changes
 require a new APK release; web deployments alone do not update installed apps.
 
 Production Supabase settings are injected at build time from GitHub environment
@@ -224,7 +235,7 @@ The index is derived metadata; do not edit or regenerate the Quranic text.
 
 ```powershell
 flutter analyze
-flutter test
+flutter build appbundle --release --dart-define-from-file=config/production.json
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_web_production.ps1
 flutter build apk --debug --dart-define-from-file=config/dev.json
 ```

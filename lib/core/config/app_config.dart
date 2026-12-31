@@ -231,7 +231,4 @@ class AppConfig {
   static const String siteDescription =
       'منصة إسلامية مجانية للأذكار والأدعية والقرآن والأحاديث، صدقة جارية. '
       'اقرأ، سبّح، وشارك الأجر.';
-  static const String socialImagePath = 'icons/Icon-512.png';
-
-  static String socialImageUrl() => '$siteBaseUrl/$socialImagePath';
 }

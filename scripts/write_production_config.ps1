@@ -34,7 +34,7 @@ $authSchemaVerified = $env:AZKAR_AUTH_SCHEMA_VERIFIED -ceq 'true'
 
 $apkDownloadUrl = ([string]$env:AZKAR_ANDROID_APK_URL).Trim()
 if ($apkDownloadUrl.Length -eq 0) {
-    $apkDownloadUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.1/AZKAR-v1.1.1-android.apk'
+    $apkDownloadUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.2/AZKAR-v1.1.2-android.apk'
 }
 if ($apkDownloadUrl.Length -gt 0) {
     $apkUri = $null
@@ -51,7 +51,7 @@ if ($apkDownloadUrl.Length -gt 0) {
         throw 'AZKAR_ANDROID_APK_URL must be a public HTTPS URL ending in .apk, or left empty until a signed release is hosted.'
     }
 } else {
-    $apkDownloadUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.1/AZKAR-v1.1.1-android.apk'
+    $apkDownloadUrl = 'https://github.com/MTFOODA/Azkar/releases/download/v1.1.2/AZKAR-v1.1.2-android.apk'
 }
 
 $config = [ordered]@{
