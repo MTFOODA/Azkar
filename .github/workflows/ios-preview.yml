@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ios/preview-120]
+    paths-ignore: ['.github/workflows/ios-smoke.yml', '.github/workflows/ios-preview.yml']
 permissions:
   contents: read
 jobs:
